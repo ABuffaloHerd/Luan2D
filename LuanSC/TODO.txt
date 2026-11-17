@@ -11,3 +11,4 @@ character loadouts - premade and custom
 save / load character loadouts
 story full stop - claude ignore
 audio system - music and sfx
+music room scene

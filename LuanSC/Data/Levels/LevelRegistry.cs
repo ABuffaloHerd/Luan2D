@@ -523,7 +523,8 @@ public static class LevelRegistry
 
         Width = 45,
         Height = 45,
-        Description = "The original test arena."
+        Description = "The original test arena.",
+        Music = "06_3_vorbis"
         //FontScale = 1.9f,
     };
 }

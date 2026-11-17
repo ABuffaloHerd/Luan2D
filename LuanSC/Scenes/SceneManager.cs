@@ -1,4 +1,5 @@
-﻿using LuanSC.Scenes.Transitions;
+﻿using LuanSC.Data.Audio;
+using LuanSC.Scenes.Transitions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -28,6 +29,7 @@ namespace LuanSC.Scenes
 
             // runs after input and Update, so no scene code is on the stack when the switch happens
             Game.Instance.FrameUpdate += (sender, host) => UpdateTransition(host.UpdateFrameDelta);
+            Game.Instance.FrameUpdate += (sender, host) => MusicPlayer.Update(host.UpdateFrameDelta);
         }
 
         /// <summary>
@@ -98,6 +100,9 @@ namespace LuanSC.Scenes
             // this runs after Screen.Update, so the new scene would be drawn before it ever updated.
             // Controls paint themselves in Update and drawing clears their dirty flag, so they'd stay blank until something dirtied them again.
             currentScene.Update(Game.Instance.UpdateFrameDelta);
+
+            // covers pushed and popped scenes too. The same track carries on, only its layers change
+            MusicPlayer.Play(currentScene.Music, currentScene.MusicLayers);
 
             // When the current scene is unloaded i am assuming that it goes out of scope enough for the gc to kill it
             // otherwise i will be very, very pissed off.

@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Audio files stay local. The .gitkeep keeps the folder in the repository
+LuanSC/Resources/Audio/*
+!LuanSC/Resources/Audio/.gitkeep

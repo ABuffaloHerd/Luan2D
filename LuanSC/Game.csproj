@@ -17,9 +17,14 @@
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
     <PackageReference Include="SadConsole.Debug.MonoGame" Version="10.8.0" />
     <PackageReference Include="SadConsole.Host.MonoGame" Version="10.8.0" />
     <PackageReference Include="SadConsole.Extended" Version="10.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="alsoft.ini" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

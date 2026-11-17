@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-using LuanSC.Data;
-
 namespace LuanSC.Scenes
 {
     public abstract class Scene : ScreenObject, IDisposable
@@ -13,7 +11,6 @@ namespace LuanSC.Scenes
         private bool disposed;
 
         protected SceneManager manager;
-        protected SoundManager soundManager;
 
         /// <summary>
         /// True while the scene is fading in or out. It still updates and draws and the transition blocks input,
@@ -21,10 +18,21 @@ namespace LuanSC.Scenes
         /// </summary>
         public bool IsPaused { get; set; }
 
+        /// <summary>
+        /// ID of the track that plays while this scene is on screen, see MusicRegistry.
+        /// Null keeps whatever is playing, an empty string is silence.
+        /// </summary>
+        public virtual string Music => null;
+
+        /// <summary>
+        /// How many layers of the track are on. Scenes that share a track can each have a different number,
+        /// so more of the music comes in the deeper into the menus you go.
+        /// </summary>
+        public virtual int MusicLayers => 1;
+
         public Scene(SceneManager manager)
         {
             this.manager = manager;
-            soundManager = new SoundManager();
         }
 
         /// <summary>

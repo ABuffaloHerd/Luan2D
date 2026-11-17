@@ -18,6 +18,13 @@
     // Each frame runs one AI tick at most, so very high values all end up at one action per frame.
     public const float FAST_FORWARD_SPEED = 4f;
 
+    // Music and sounds, as .ogg (sounds can be .wav too). See MusicPlayer and Sfx.
+    public const string AUDIO_FOLDER = "Resources\\Audio";
+
+    // Volume at startup, from 0 to 1. Change MusicPlayer.Volume and Sfx.Volume while the game runs.
+    public const float MUSIC_VOLUME = 0.7f;
+    public const float SFX_VOLUME = 1f;
+
     public static string GetFont(this FONTS font)
         => font switch
         {

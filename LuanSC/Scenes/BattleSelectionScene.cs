@@ -18,6 +18,9 @@ public class BattleSelectionScene : Scene
     Button launch;
     CombatSettings? selected;
 
+    public override string Music => "Menu";
+    public override int MusicLayers => 2;
+
     public BattleSelectionScene(SceneManager manager) : base(manager)
     {
         int half = GameSettings.GAME_WIDTH / 2;
