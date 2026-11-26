@@ -22,6 +22,11 @@ namespace LuanSC.Data.Audio
         private const float LAYER_FADE_SECONDS = 0.75f;  // a layer going on or off
         private const float SWITCH_FADE_SECONDS = 0.3f;  // the old track going out before a new one starts
 
+        /// <summary>
+        /// How long a new track takes to come in when Play is told to fade it in.
+        /// </summary>
+        public const float FADE_IN_SECONDS = 1.0f;
+
         private sealed class Layer
         {
             public VorbisReader Reader;
@@ -46,7 +51,9 @@ namespace LuanSC.Data.Audio
         private static string current;  // ID of the track that's loaded, null is silence
         private static string wanted;   // ID of the track that should be playing
         private static int wantedLayers = 1;
+        private static bool wantedFadeIn;
         private static float switchGain = 1f;
+        private static float riseSeconds = SWITCH_FADE_SECONDS; // how long switchGain takes to go from 0 to 1
         private static float volume = GameSettings.MUSIC_VOLUME;
 
         /// <summary>
@@ -63,7 +70,9 @@ namespace LuanSC.Data.Audio
         /// If it's already playing it carries on and only the layers change.
         /// Null does nothing, an empty string stops the music.
         /// </summary>
-        public static void Play(string id, int activeLayers = 1)
+        /// <param name="fadeIn">True starts the new track silent and fades it in over FADE_IN_SECONDS.
+        /// False starts it at full volume. Does nothing if the track is already playing.</param>
+        public static void Play(string id, int activeLayers = 1, bool fadeIn = false)
         {
             if (id is null) return;
 
@@ -75,6 +84,7 @@ namespace LuanSC.Data.Audio
 
             wanted = id;
             wantedLayers = activeLayers;
+            wantedFadeIn = fadeIn;
 
             if (IsCurrent(id)) SetLayers(activeLayers);
         }
@@ -113,25 +123,31 @@ namespace LuanSC.Data.Audio
         /// </summary>
         public static void Update(TimeSpan delta)
         {
-            float fade = (float)delta.TotalSeconds / SWITCH_FADE_SECONDS;
+            float seconds = (float)delta.TotalSeconds;
 
             if (IsCurrent(wanted))
             {
-                // also recovers from a switch that was called off halfway
-                switchGain = Math.Min(1f, switchGain + fade);
+                // a new track fading in, or a switch that was called off halfway coming back
+                switchGain = Math.Min(1f, switchGain + seconds / riseSeconds);
             }
             else
             {
-                switchGain -= fade;
+                // if this switch is called off, the old track comes back as fast as it went
+                riseSeconds = SWITCH_FADE_SECONDS;
+                switchGain -= seconds / SWITCH_FADE_SECONDS;
 
                 if (output is null || switchGain <= 0f)
                 {
                     Close();
+
+                    // set before Open, so the first block is already at the right volume
+                    switchGain = wantedFadeIn ? 0f : 1f;
+                    riseSeconds = wantedFadeIn ? FADE_IN_SECONDS : SWITCH_FADE_SECONDS;
+
                     if (wanted is not null) Open(wanted, wantedLayers);
 
                     // even if it didn't load, or it would try again every frame
                     current = wanted;
-                    switchGain = 1f;
                 }
             }
 
@@ -183,7 +199,7 @@ namespace LuanSC.Data.Audio
                     layers[i].Gain = layers[i].Target = i < activeLayers ? 1f : 0f;
 
                 output = new DynamicSoundEffectInstance(sampleRate, AudioChannels.Stereo);
-                output.Volume = volume;
+                output.Volume = volume * switchGain;
                 Fill();
                 output.Play();
             }

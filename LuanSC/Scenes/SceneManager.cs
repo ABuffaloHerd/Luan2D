@@ -19,6 +19,7 @@ namespace LuanSC.Scenes
         private Scene currentScene { get; set; }
         private Func<SceneManager, Scene> pendingScene;
         private SceneExit pendingExit;
+        private bool pendingFadeInMusic;
 
         // scenes to go back to, most recent on top. Not on screen, so they don't update or draw until they're popped
         private readonly Stack<Scene> suspended = new();
@@ -32,40 +33,60 @@ namespace LuanSC.Scenes
             Game.Instance.FrameUpdate += (sender, host) => MusicPlayer.Update(host.UpdateFrameDelta);
         }
 
+        // MUSIC ON A SCENE SWITCH
+        //
+        // The new scene's Music and MusicLayers say what plays, see Scene. When the switch reaches its midpoint:
+        //  - Same track as now: it carries on, only its layers fade to the new count. fadeInMusic does nothing.
+        //  - A different track: the old one fades out over 0.3 seconds, then the new one starts.
+        //      fadeInMusic false (the default): the new track starts at full volume.
+        //      fadeInMusic true: the new track starts silent and fades in over MusicPlayer.FADE_IN_SECONDS.
+        //
+        // Give it by name, a bare true doesn't say what it does:
+        //     manager.ChangeScene(m => new Menu(m), fadeInMusic: true);
+        //     manager.PushScene(m => new CombatScene(m, settings), new WipeTransition(), fadeInMusic: true);
+        //     manager.PopScene(fadeInMusic: true);
+        //
+        // It's set for each call, so the caller decides for each pair of scenes. A request that is ignored
+        // (during a transition, or PopScene with nothing to go back to) ignores fadeInMusic too.
+
         /// <summary>
         /// Hides the current scene, switches to the new one and reveals it. The old scene and the stack are disposed, so PopScene has nothing to go back to.
         /// Safe to call from the old scene's own input handlers. Requests during a transition are ignored.
         /// </summary>
         /// <param name="sceneTransition">How it looks. Null is the default FadeTransition.</param>
-        public void ChangeScene(Func<SceneManager, Scene> factory, ISceneTransition sceneTransition = null)
-            => StartSwitch(factory, SceneExit.DISPOSE_ALL, sceneTransition);
+        /// <param name="fadeInMusic">True fades the new scene's track in, if it's a different track. See MUSIC ON A SCENE SWITCH.</param>
+        public void ChangeScene(Func<SceneManager, Scene> factory, ISceneTransition sceneTransition = null, bool fadeInMusic = false)
+            => StartSwitch(factory, SceneExit.DISPOSE_ALL, sceneTransition, fadeInMusic);
 
         /// <summary>
         /// Like ChangeScene, but keeps the current scene as it is so PopScene can come back to it.
         /// </summary>
         /// <param name="sceneTransition">How it looks. Null is the default FadeTransition.</param>
-        public void PushScene(Func<SceneManager, Scene> factory, ISceneTransition sceneTransition = null)
-            => StartSwitch(factory, SceneExit.SUSPEND, sceneTransition);
+        /// <param name="fadeInMusic">True fades the new scene's track in, if it's a different track. See MUSIC ON A SCENE SWITCH.</param>
+        public void PushScene(Func<SceneManager, Scene> factory, ISceneTransition sceneTransition = null, bool fadeInMusic = false)
+            => StartSwitch(factory, SceneExit.SUSPEND, sceneTransition, fadeInMusic);
 
         /// <summary>
         /// Disposes the current scene and goes back to the one it was pushed from, in the state it was left.
         /// Does nothing if there's nothing to go back to.
         /// </summary>
         /// <param name="sceneTransition">How it looks. Null is the default FadeTransition.</param>
-        public void PopScene(ISceneTransition sceneTransition = null)
+        /// <param name="fadeInMusic">True fades the track of the scene below in, if it's a different track. See MUSIC ON A SCENE SWITCH.</param>
+        public void PopScene(ISceneTransition sceneTransition = null, bool fadeInMusic = false)
         {
             if (suspended.Count == 0) return;
 
-            StartSwitch(_ => suspended.Pop(), SceneExit.DISPOSE, sceneTransition);
+            StartSwitch(_ => suspended.Pop(), SceneExit.DISPOSE, sceneTransition, fadeInMusic);
         }
 
-        private void StartSwitch(Func<SceneManager, Scene> factory, SceneExit exit, ISceneTransition sceneTransition)
+        private void StartSwitch(Func<SceneManager, Scene> factory, SceneExit exit, ISceneTransition sceneTransition, bool fadeInMusic)
         {
             if (factory == null) return;
             if (transition != Transition.NONE) return;
 
             pendingScene = factory;
             pendingExit = exit;
+            pendingFadeInMusic = fadeInMusic;
             activeTransition = sceneTransition ?? new FadeTransition();
 
             // the first scene at startup, there's nothing on screen to fade out
@@ -102,7 +123,7 @@ namespace LuanSC.Scenes
             currentScene.Update(Game.Instance.UpdateFrameDelta);
 
             // covers pushed and popped scenes too. The same track carries on, only its layers change
-            MusicPlayer.Play(currentScene.Music, currentScene.MusicLayers);
+            MusicPlayer.Play(currentScene.Music, currentScene.MusicLayers, pendingFadeInMusic);
 
             // When the current scene is unloaded i am assuming that it goes out of scope enough for the gc to kill it
             // otherwise i will be very, very pissed off.

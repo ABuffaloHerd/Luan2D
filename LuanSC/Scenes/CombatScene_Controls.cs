@@ -23,7 +23,7 @@ namespace LuanSC.Scenes
 
             if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Escape))
             {
-                manager.PopScene();
+                manager.PopScene(fadeInMusic: true);
                 return true;
             }
 

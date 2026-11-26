@@ -97,7 +97,7 @@ public partial class CombatScene
         menu.Click += (sender, args) =>
         {
             window.Hide(); // otherwise the modal window outlives the scene
-            manager.PopScene();
+            manager.PopScene(fadeInMusic: true);
         };
         window.Controls.Add(menu);
 
