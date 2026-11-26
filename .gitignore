@@ -361,6 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-# Audio files stay local. The .gitkeep keeps the folder in the repository
+# Audio files stay local. The .gitkeep keeps the folder in the repository, the converter script is shared
 LuanSC/Resources/Audio/*
 !LuanSC/Resources/Audio/.gitkeep
+!LuanSC/Resources/Audio/to_vorbis.bat
