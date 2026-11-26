@@ -11,7 +11,7 @@ namespace LuanSC.Data.Levels
     /// Describes a combat scenario. Only data, so the same settings can start any number of fights.
     /// BuildObjects makes the actual units. Levels live in LevelRegistry.
     /// </summary>
-    // TODO: Background tiles and audio.
+    // TODO: Background tiles.
     public sealed record CombatSettings
     {
         public List<UnitDefinition> Units { get; init; } = new();
@@ -44,6 +44,11 @@ namespace LuanSC.Data.Levels
         public float OverlayOpacity { get; init; } = 1;
 
         public string Description { get; init; } = string.Empty;
+
+        /// <summary>
+        /// ID of the track for this fight, see MusicRegistry. Null keeps whatever was playing before it.
+        /// </summary>
+        public string Music { get; init; }
 
         /// <summary>
         /// New game objects for every unit. Call once per fight, the objects keep their state.

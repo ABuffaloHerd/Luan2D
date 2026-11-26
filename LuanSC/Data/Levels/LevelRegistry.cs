@@ -48,7 +48,7 @@ public static class LevelRegistry
                 Speed = 50,
             }
         ],
-
+        Music = "min32_vorbis",
         Width = 45,
         Height = 45,
         Description = "Minako excels at single target damage but struggles when it gets close and personal. Practice using her tools to get out of these situations."
@@ -523,7 +523,8 @@ public static class LevelRegistry
 
         Width = 45,
         Height = 45,
-        Description = "The original test arena."
+        Description = "The original test arena.",
+        Music = "06_3_vorbis"
         //FontScale = 1.9f,
     };
 }

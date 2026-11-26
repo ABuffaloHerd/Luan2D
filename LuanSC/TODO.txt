@@ -11,3 +11,16 @@ character loadouts - premade and custom
 save / load character loadouts
 story full stop - claude ignore
 audio system - music and sfx
+music room scene
+music switch at loop end (backburner) - on command, the current track plays to its LoopEnd, then changes song
+    modes: JUMP_TO_LOOP cuts with no gap to the new song's LoopStart, FADE fades into the new song
+    API idea: MusicPlayer.PlayAtLoopEnd(id, MusicSwitch mode, layers), CancelQueued(). A normal Play switches now and cancels it
+    needs a restructure (~100-150 lines in MusicPlayer):
+        layers, length and loop points go into a Track object, so MixBlock can swap tracks at the exact sample
+        fades move from output.Volume into a gain for each sample, or a fade-in also makes the queued 0.3s of the old song quieter
+        same sample rate needed for no gap (all current files are 48000 Hz), else a new output and a short gap
+    open questions:
+        FADE: old stops at LoopEnd and new fades in (easy), or old plays into its tail after LoopEnd while new fades in (true crossfade, ~50 more lines)
+        FADE: new song from its start with the intro, or from its LoopStart? could be a parameter
+        asked during the intro: wait for the first LoopEnd (probably yes)
+    Scene.Music still wins after a push/pop, make Music depend on state if a scene switches songs

@@ -1,4 +1,5 @@
 ﻿using LuanSC.Data;
+using LuanSC.Data.Audio;
 using LuanSC.Data.Definitions;
 using LuanSC.Scenes.Transitions;
 using SadConsole.Input;
@@ -17,6 +18,12 @@ public class BattleSelectionScene : Scene
     ScreenSurface info;
     Button launch;
     CombatSettings? selected;
+    bool launchHovered;
+
+    public override string Music => "menu";
+    // 2 while browsing, 4 when a battle is selected, 5 while the mouse is on SEND IT as well.
+    // Select and the hover events change it live, and SceneManager reads it again when combat pops back to here
+    public override int MusicLayers => selected is null ? 2 : launchHovered ? 5 : 4;
 
     public BattleSelectionScene(SceneManager manager) : base(manager)
     {
@@ -52,7 +59,23 @@ public class BattleSelectionScene : Scene
         {
             if (selected is not CombatSettings settings) return;
 
+            // the mouse may not be on the button when combat pops back, and MouseExit won't have told us.
+            // No SetLayers here, the last layer stays in while the music fades out to the fight
+            launchHovered = false;
+
             GameRoot.sceneManger.PushScene(manager => new CombatScene(manager, settings), new RandomGarbageTransition(TimeSpan.FromMilliseconds(500)));
+        };
+
+        // the last layer comes in while the mouse is on the button. With no battle selected, MusicLayers stays at 2
+        launch.MouseEnter += (s, e) =>
+        {
+            launchHovered = true;
+            MusicPlayer.SetLayers(MusicLayers);
+        };
+        launch.MouseExit += (s, e) =>
+        {
+            launchHovered = false;
+            MusicPlayer.SetLayers(MusicLayers);
         };
 
         controls.Controls.Add(battles);
@@ -84,6 +107,7 @@ public class BattleSelectionScene : Scene
     {
         selected = battle?.Create();
         launch.IsEnabled = selected is not null;
+        MusicPlayer.SetLayers(MusicLayers);
 
         info.Surface.Clear();
 

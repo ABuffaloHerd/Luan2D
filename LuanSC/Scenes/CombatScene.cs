@@ -51,6 +51,8 @@ namespace LuanSC.Scenes
         // drives the weapon range X's blinking, 500ms on then 500ms off
         private TimeSpan overlayBlinkTimer;
 
+        public override string Music => settings.Music;
+
         public CombatScene(SceneManager manager, CombatSettings settings) : base(manager)
         {
             // Setup use mouse

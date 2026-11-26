@@ -1,9 +1,10 @@
-﻿using LuanSC.Objects;
+﻿using LuanSC.Data.Components;
+using LuanSC.Objects;
 using Microsoft.Xna.Framework.Audio;
 using System;
 using System.Collections.Generic;
 
-namespace LuanSC.Data.Components
+namespace LuanSC.Data.Audio
 {
     /// <summary>
     /// Plays short sound effects for its owner, such as attack hits, footsteps or death sounds.
@@ -40,6 +41,13 @@ namespace LuanSC.Data.Components
         }
 
         /// <summary>
+        /// Adds a sound effect from a file in Resources\Audio, see Sfx.Load.
+        /// </summary>
+        /// <param name="key">Name used to play this sound later.</param>
+        /// <param name="file">File name, the extension can be left out.</param>
+        public void Add(string key, string file) => Add(key, Sfx.Load(file));
+
+        /// <summary>
         /// Removes a sound effect by key.
         /// </summary>
         /// <param name="key">Name of the sound effect to remove.</param>
@@ -68,7 +76,7 @@ namespace LuanSC.Data.Components
         {
             if (!sounds.TryGetValue(key, out SoundEffect effect)) return;
 
-            effect.Play(Volume, pitch, pan);
+            effect.Play(Volume * Sfx.Volume, pitch, pan);
         }
 
         /// <summary>
@@ -82,7 +90,7 @@ namespace LuanSC.Data.Components
             if (!sounds.TryGetValue(key, out SoundEffect effect)) return null;
 
             SoundEffectInstance instance = effect.CreateInstance();
-            instance.Volume = Volume;
+            instance.Volume = Volume * Sfx.Volume;
             return instance;
         }
     }
