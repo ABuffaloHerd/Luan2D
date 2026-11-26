@@ -14,7 +14,7 @@ namespace LuanSC.Scenes
     {
         private ScreenSurface surface;
 
-        public override string Music => "resident";
+        public override string Music => "menu";
 
         public Menu(SceneManager manager) : base(manager)
         {

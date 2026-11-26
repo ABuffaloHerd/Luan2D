@@ -183,6 +183,9 @@ namespace LuanSC.Data.Audio
                 length = layers.Min(layer => layer.Reader.TotalSamples);
                 if (length <= 0) throw new InvalidDataException("It's empty.");
 
+                // a set loop end cuts it shorter, never longer. Comes before loopStart so that one stays inside it
+                if (track.LoopEnd > 0) length = Math.Min(length, track.LoopEnd);
+
                 loopStart = Math.Clamp(track.LoopStart, 0, length - 1);
                 position = 0;
 

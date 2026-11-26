@@ -1,4 +1,5 @@
 ﻿using LuanSC.Data;
+using LuanSC.Data.Audio;
 using LuanSC.Data.Definitions;
 using LuanSC.Scenes.Transitions;
 using SadConsole.Input;
@@ -18,8 +19,10 @@ public class BattleSelectionScene : Scene
     Button launch;
     CombatSettings? selected;
 
-    public override string Music => "Menu";
-    public override int MusicLayers => 2;
+    public override string Music => "menu";
+    // 2 while browsing, 2 more when a battle is selected. Select changes it live,
+    // and SceneManager reads it again when combat pops back to here
+    public override int MusicLayers => selected is null ? 2 : 4;
 
     public BattleSelectionScene(SceneManager manager) : base(manager)
     {
@@ -87,6 +90,7 @@ public class BattleSelectionScene : Scene
     {
         selected = battle?.Create();
         launch.IsEnabled = selected is not null;
+        MusicPlayer.SetLayers(MusicLayers);
 
         info.Surface.Clear();
 
