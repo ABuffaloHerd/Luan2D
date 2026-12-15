@@ -8,6 +8,7 @@ using LuanSC.Objects.Summons;
 using LuanSC.Objects.Weapons;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
 namespace LuanSC.Data.Definitions;
@@ -18,45 +19,10 @@ namespace LuanSC.Data.Definitions;
 /// </summary>
 public static class IdDictionary
 {
-    private static readonly Dictionary<string, Func<Weapon>> weapons = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Katana"]          = WeaponRegistry.Katana,
-        ["Throngler"]       = WeaponRegistry.Throngler,
-        ["Gun"]             = WeaponRegistry.Gun,
-        ["Crossbow"]        = WeaponRegistry.Crossbow,
-        ["Shotgun"]         = WeaponRegistry.Shotgun,
-        ["Stick"]           = WeaponRegistry.Stick,
-        ["SentryGun"]       = WeaponRegistry.SentryGun,
-        ["Hands"]           = WeaponRegistry.Hands,
-        ["HydraulicFists"]  = WeaponRegistry.HydraulicFists,
-        ["ManaLens"]        = WeaponRegistry.ManaLens,
-        ["RocketLauncher"]  = WeaponRegistry.RocketLauncher,
-    };
-
-    private static readonly Dictionary<string, Func<ISpell>> spells = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["SummonFamiliar"]  = SpellRegistry.SummonFamiliar,
-        ["MagicCircle"]     = SpellRegistry.MagicCircle,
-        ["SentryGun"]       = () => SpellRegistry.SentryGun(),
-        ["Dispenser"]       = () => SpellRegistry.Dispenser(),
-        ["Fireball"]        = () => SpellRegistry.Fireball(),
-        ["Unsheath"]        = () => SpellRegistry.Unsheath(),
-        ["TitanAplu"]       = () => SpellRegistry.TitanAplu(),
-        ["Reload"]          = () => SpellRegistry.Reload(),
-        ["Heal"]            = () => SpellRegistry.Heal(),
-        ["Railgun"]         = () => SpellRegistry.Railgun(),
-        ["Teleport"]        = () => SpellRegistry.Teleport(),
-    };
-
-    private static readonly Dictionary<string, Func<GameObject, SummonedGameObject>> summons = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Skeleton"]            = SummonRegistry.Skeleton,
-        ["Zombie"]              = SummonRegistry.Zombie,
-        ["Familiar"]            = SummonRegistry.Familiar,
-        ["MagicCircle"]         = SummonRegistry.MagicCircle,
-        ["SentryGun"]           = owner => SummonRegistry.SentryGun(owner),
-        ["Dispenser"]           = owner => SummonRegistry.Dispenser(owner),
-    };
+    // built from the [Register] tags on each registry
+    private static readonly Dictionary<string, Func<Weapon>> weapons = Scan<Weapon>(typeof(WeaponRegistry));
+    private static readonly Dictionary<string, Func<ISpell>> spells = Scan<ISpell>(typeof(SpellRegistry));
+    private static readonly Dictionary<string, Func<GameObject, SummonedGameObject>> summons = ScanSummons(typeof(SummonRegistry));
 
     private static readonly Dictionary<string, Func<EffectDefinition, IEffect>> effects = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -74,14 +40,7 @@ public static class IdDictionary
         ["Elemental"]   = e => new ElementalModifierEffect(e.Duration, e.Element, e.Value),
     };
 
-    private static readonly Dictionary<string, Func<Item>> items = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Potion"]      = () => ItemRegistry.Potion(),
-        ["Grenade"]     = () => ItemRegistry.Grenade(),
-        ["Flare"]       = () => ItemRegistry.Flare(),
-        ["LitFlare"]    = ItemRegistry.LitFlare,
-        ["ArmourCharm"] = () => ItemRegistry.ArmourCharm(),
-    };
+    private static readonly Dictionary<string, Func<Item>> items = Scan<Item>(typeof(ItemRegistry));
 
     // resources a unit doesn't have by default, e.g. Metal on an engineer
     private static readonly Dictionary<ResourceType, Func<ResourceComponent>> resources = new()
@@ -123,6 +82,59 @@ public static class IdDictionary
     private static T Find<T>(Dictionary<string, T> table, string id, string what)
     {
         if (id is not null && table.TryGetValue(id, out T found)) return found;
-        throw new ArgumentException($"Unknown {what} '{id}'. Known: {string.Join(", ", table.Keys)}.\nDid you forget to register it in IdDictionary?");
+        throw new ArgumentException($"Unknown {what} '{id}'. Known: {string.Join(", ", table.Keys)}.\nDid you forget [Register] on its factory, or a line in IdDictionary?");
+    }
+
+    /// <summary>
+    /// Every [Register] method on the registry that returns T. Each call uses the parameter defaults.
+    /// </summary>
+    private static Dictionary<string, Func<T>> Scan<T>(Type registry)
+    {
+        var table = new Dictionary<string, Func<T>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, method) in Tagged(registry, typeof(T)))
+        {
+            object[] args = Defaults(method, method.GetParameters());
+            table.Add(id, () => (T)method.Invoke(null, args));
+        }
+        return table;
+    }
+
+    /// <summary>
+    /// Summons take the owner first, the rest use their defaults.
+    /// </summary>
+    private static Dictionary<string, Func<GameObject, SummonedGameObject>> ScanSummons(Type registry)
+    {
+        var table = new Dictionary<string, Func<GameObject, SummonedGameObject>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, method) in Tagged(registry, typeof(SummonedGameObject)))
+        {
+            ParameterInfo[] ps = method.GetParameters();
+            if (ps.Length == 0 || !ps[0].ParameterType.IsAssignableFrom(typeof(GameObject)))
+                throw new InvalidOperationException($"{registry.Name}.{method.Name} needs the owner (GameObject) as its first parameter.");
+
+            object[] rest = Defaults(method, ps[1..]);
+            table.Add(id, owner => (SummonedGameObject)method.Invoke(null, [owner, .. rest]));
+        }
+        return table;
+    }
+
+    private static IEnumerable<(string Id, MethodInfo Method)> Tagged(Type registry, Type returns)
+    {
+        foreach (MethodInfo method in registry.GetMethods(BindingFlags.Public | BindingFlags.Static))
+        {
+            if (method.GetCustomAttribute<RegisterAttribute>() is not { } tag) continue;
+            if (!returns.IsAssignableFrom(method.ReturnType))
+                throw new InvalidOperationException($"{registry.Name}.{method.Name} has [Register] but does not return {returns.Name}.");
+            yield return (tag.Id ?? method.Name, method);
+        }
+    }
+
+    private static object[] Defaults(MethodInfo method, ParameterInfo[] ps)
+    {
+        foreach (ParameterInfo p in ps)
+        {
+            if (!p.HasDefaultValue)
+                throw new InvalidOperationException($"{method.DeclaringType.Name}.{method.Name} has [Register], so '{p.Name}' needs a default.");
+        }
+        return ps.Select(p => p.DefaultValue).ToArray();
     }
 }
