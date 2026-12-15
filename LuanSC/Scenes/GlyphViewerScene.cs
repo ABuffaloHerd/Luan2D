@@ -10,6 +10,8 @@ namespace LuanSC.Scenes;
 
 internal class GlyphViewerScene : Scene
 {
+    public override string Music => "menu";
+    public override int MusicLayers => 5;
     private sealed record NamedColour(string Name, Color Colour);
 
     // every named colour on the Color struct, A to Z. The list box rows are in the same order

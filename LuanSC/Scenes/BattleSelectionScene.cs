@@ -23,7 +23,7 @@ public class BattleSelectionScene : Scene
     public override string Music => "menu";
     // 2 while browsing, 4 when a battle is selected, 5 while the mouse is on SEND IT as well.
     // Select and the hover events change it live, and SceneManager reads it again when combat pops back to here
-    public override int MusicLayers => selected is null ? 2 : launchHovered ? 5 : 4;
+    public override int MusicLayers => selected is null ? 2 : launchHovered ? 6 : 4;
 
     public BattleSelectionScene(SceneManager manager) : base(manager)
     {

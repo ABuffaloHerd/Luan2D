@@ -355,6 +355,16 @@ public static class LevelRegistry
                 Colour = Color.Brown,
                 Position = new(3, 3),
                 Hp = 10,
+            },
+
+            new UnitDefinition
+            {
+                Kind = UnitKind.FURNITURE,
+                Name = "Steel Chair",
+                Position = new(4, 4),
+                Glyph = 'h',
+                Colour = Color.SlateGray,
+                Hp = 10,
             }
         ],
         Width = 45,

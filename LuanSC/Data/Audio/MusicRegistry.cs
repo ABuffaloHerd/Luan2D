@@ -23,7 +23,7 @@ namespace LuanSC.Data.Audio
         {
             // Layers are in the order they come on. Scene.MusicLayers says how many of them play.
             // ["Menu"] = new(LoopStart: 352800, LoopEnd: 0, "menu_pads.ogg", "menu_drums.ogg", "menu_lead.ogg"),
-            ["menu"] = new(LoopStart: 1152000, LoopEnd: 2304000, "vmenu-Piano_vorbis.ogg", "vmenu-Bass_Guitar_vorbis.ogg", "vmenu-Drum_Kit_vorbis.ogg", "vmenu-Bass_Synthesizer_vorbis.ogg", "vmenu-Viola_vorbis.ogg")
+            ["menu"] = new(LoopStart: 1152000, LoopEnd: 2304000, "vmenu-Piano_vorbis.ogg", "vmenu-Bass_Guitar_vorbis.ogg", "vmenu-Drum_Kit_vorbis.ogg", "vmenu-Bass_Synthesizer_vorbis.ogg", "vmenu-Strings_vorbis.ogg", "vmenu-Viola_vorbis.ogg")
         };
 
         public static MusicTrack Find(string id)
