@@ -1,3 +1,4 @@
+using LuanSC.Data.Definitions;
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.Attacks;
 using LuanSC.Data.Components.Effects;
@@ -6,12 +7,13 @@ using LuanSC.Data.Spells;
 namespace LuanSC.Objects.Items;
 
 /// <summary>
-/// Item factories. Add an ID for each in IdDictionary so levels can hand them out or leave them on the floor.
+/// Item factories. Tag each with [Register] so levels can hand them out or leave them on the floor.
 ///
 /// Use takes any spell. Set its CastMessage, the default reads "{caster} casts {spell}!" with the spell's name, not the item's.
 /// </summary>
 public static class ItemRegistry
 {
+    [Register]
     public static Item Potion(int amount = 30)
     {
         return new Item("Potion", $"Heals {amount} HP.", '!')
@@ -21,6 +23,7 @@ public static class ItemRegistry
         };
     }
 
+    [Register]
     public static Item Grenade(int damage = 40, int radius = 2, int range = 4)
     {
         return new Item("Grenade", $"{damage} dmg, radius {radius}. Mind your own feet.", (char)7)
@@ -33,6 +36,7 @@ public static class ItemRegistry
         };
     }
 
+    [Register]
     public static Item Flare(int range = 3)
     {
         return new Item("Flare", "Lights up and stays where it lands.", 'i')
@@ -43,6 +47,7 @@ public static class ItemRegistry
     }
 
     // what a Flare turns into. Stays on the floor, nobody can pick it up. Doesn't do anything yet
+    [Register]
     public static Item LitFlare()
     {
         return new Item("Lit Flare", "Too hot to pick up.", '*')
@@ -53,6 +58,7 @@ public static class ItemRegistry
     }
 
     // passive, each one held adds its own armour
+    [Register]
     public static Item ArmourCharm(int amount = 5)
     {
         return new Item("Armour Charm", $"+{amount} DEF while held.", (char)4)

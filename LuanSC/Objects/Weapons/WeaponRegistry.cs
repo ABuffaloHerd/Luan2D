@@ -1,4 +1,5 @@
-﻿using LuanSC.Data;
+﻿using LuanSC.Data.Definitions;
+using LuanSC.Data;
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.Attacks;
 using System;
@@ -9,6 +10,7 @@ namespace LuanSC.Objects.Weapons
 {
     public static class WeaponRegistry
     {
+        [Register]
         public static Weapon Katana()
         {
             Pattern p = new();
@@ -23,6 +25,7 @@ namespace LuanSC.Objects.Weapons
             return k;
         }
 
+        [Register]
         public static Weapon Throngler()
         {
             Pattern p = new();
@@ -35,6 +38,7 @@ namespace LuanSC.Objects.Weapons
             return t;
         }
 
+        [Register]
         public static Weapon Gun()
         {
             Pattern p = new();
@@ -46,6 +50,7 @@ namespace LuanSC.Objects.Weapons
         }
 
         // Hits everything in range
+        [Register]
         public static Weapon Shotgun()
         {
             Pattern p = new();
@@ -63,6 +68,7 @@ namespace LuanSC.Objects.Weapons
         }
 
         // Hits the nearest thing ahead and explodes, or explodes at the end of the range. Mind your own feet
+        [Register]
         public static Weapon RocketLauncher()
         {
             Pattern p = new();
@@ -74,6 +80,7 @@ namespace LuanSC.Objects.Weapons
             return r;
         }
 
+        [Register]
         public static Weapon Crossbow()
         {
             Pattern p = new();
@@ -84,6 +91,7 @@ namespace LuanSC.Objects.Weapons
             return c;
         }
 
+        [Register]
         public static Weapon Stick()
         {
             Pattern p = new();
@@ -96,6 +104,7 @@ namespace LuanSC.Objects.Weapons
         }
 
         // Duct tape unrifled musket tied to a trombone stand
+        [Register]
         public static Weapon SentryGun()
         {
             Pattern p = new();
@@ -107,6 +116,7 @@ namespace LuanSC.Objects.Weapons
         }
 
         // TITAN APLU's arms
+        [Register]
         public static Weapon HydraulicFists()
         {
             Pattern p = new();
@@ -118,6 +128,7 @@ namespace LuanSC.Objects.Weapons
         }
 
         // Give em the hands
+        [Register]
         public static Weapon Hands()
         {
             Pattern p = new();
@@ -125,6 +136,7 @@ namespace LuanSC.Objects.Weapons
             // TODO: same as Stick, p is never passed in
             Weapon h = new Weapon("The Hands", 1);
             h.Abilities.Add(new BasicAttack(h.Damage));
+            h.Description = "Give em the hands";
             return h;
         }
 
@@ -137,6 +149,7 @@ namespace LuanSC.Objects.Weapons
             z.Abilities.Add(new BasicTrueDamageAttack(z.Damage));
             return z;
         }
+        [Register]
         public static Weapon ManaLens()
         {
             Pattern p = new();
