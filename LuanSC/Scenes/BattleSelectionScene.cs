@@ -3,6 +3,7 @@ using LuanSC.Data.Audio;
 using LuanSC.Data.Definitions;
 using LuanSC.Scenes.Transitions;
 using SadConsole.Input;
+using SadConsole.Instructions;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 using System;
@@ -19,6 +20,13 @@ public class BattleSelectionScene : Scene
     Button launch;
     CombatSettings? selected;
     bool launchHovered;
+
+    // how long the info panel takes to type out. Every line types at the same time, so they all finish together
+    static readonly TimeSpan TYPE_TIME = TimeSpan.FromMilliseconds(300);
+
+    // what the info panel shows, kept so a skip can print it all at once
+    readonly List<(int Y, string Text, Color Colour)> lines = new();
+    ConcurrentInstructions? typing;
 
     public override string Music => "menu";
     // 2 while browsing, 4 when a battle is selected, 5 while the mouse is on SEND IT as well.
@@ -84,7 +92,7 @@ public class BattleSelectionScene : Scene
         info = new(GameSettings.GAME_WIDTH - half - 3, GameSettings.GAME_HEIGHT - 8)
         {
             Position = new(half + 1, 2),
-            UseMouse = false,
+            UseMouse = true, // a click on the panel skips the typing
             UseKeyboard = false,
             FocusOnMouseClick = false,
         };
@@ -92,6 +100,7 @@ public class BattleSelectionScene : Scene
         bp.DrawBorder = true;
 
         Border b = new(info, bp);
+        info.MouseButtonClicked += (s, e) => FinishTyping();
 
         Children.Add(controls);
         Children.Add(info);
@@ -109,29 +118,81 @@ public class BattleSelectionScene : Scene
         launch.IsEnabled = selected is not null;
         MusicPlayer.SetLayers(MusicLayers);
 
+        StopTyping();
         info.Surface.Clear();
+        lines.Clear();
 
         if (battle is null || selected is null)
         {
-            PrintWrapped("Select a battle.", Color.Gray, 1);
-            return;
+            AddWrapped("Select a battle.", Color.Gray, 1);
+        }
+        else
+        {
+            int y = AddWrapped(battle.Title, Color.Yellow, 1) + 1;
+
+            string description = string.IsNullOrWhiteSpace(selected.Description) ? "No description." : selected.Description;
+            y = AddWrapped(description, Color.White, y) + 1;
+
+            y = AddWrapped($"Arena: {selected.Width} x {selected.Height}", Color.Gray, y) + 1;
+
+            y = AddUnits("Party", UnitKind.PLAYER, selected, y);
+            AddUnits("Enemies", UnitKind.ENEMY, selected, y);
         }
 
-        int y = PrintWrapped(battle.Title, Color.Yellow, 1) + 1;
-
-        string description = string.IsNullOrWhiteSpace(selected.Description) ? "No description." : selected.Description;
-        y = PrintWrapped(description, Color.White, y) + 1;
-
-        y = PrintWrapped($"Arena: {selected.Width} x {selected.Height}", Color.Gray, y) + 1;
-
-        y = PrintUnits("Party", UnitKind.PLAYER, selected, y);
-        PrintUnits("Enemies", UnitKind.ENEMY, selected, y);
+        StartTyping();
     }
 
     /// <summary>
-    /// Prints a heading and the names of every unit of that kind. Repeats are counted, e.g. "Zombie x3". Prints nothing if there are none.
+    /// Types every line in the panel at the same time, one DrawString per line. They all take TYPE_TIME, so long lines type faster.
     /// </summary>
-    private int PrintUnits(string heading, UnitKind kind, CombatSettings settings, int y)
+    private void StartTyping()
+    {
+        ConcurrentInstructions set = new(lines
+            .Select(line => new DrawString(new ColoredString(line.Text, line.Colour, info.Surface.DefaultBackground), TYPE_TIME)
+            {
+                Position = new(1, line.Y)
+            })
+            .ToList())
+        {
+            RemoveOnFinished = true
+        };
+
+        // only forget it if a newer one hasn't taken its place
+        set.Finished += (s, e) => { if (typing == set) typing = null; };
+
+        typing = set;
+        info.SadComponents.Add(set);
+    }
+
+    /// <summary>
+    /// Stops the typing where it is. DrawString doesn't know the panel was cleared, so it has to go before the panel changes.
+    /// </summary>
+    private void StopTyping()
+    {
+        if (typing is null) return;
+
+        info.SadComponents.Remove(typing);
+        typing = null;
+    }
+
+    /// <summary>
+    /// Skip. Stops the typing and prints every line in full. Does nothing when the typing is done.
+    /// </summary>
+    private void FinishTyping()
+    {
+        if (typing is null) return;
+
+        StopTyping();
+        info.Surface.Clear();
+
+        foreach ((int y, string text, Color colour) in lines)
+            info.Surface.Print(1, y, text, colour);
+    }
+
+    /// <summary>
+    /// Adds a heading and the names of every unit of that kind. Repeats are counted, e.g. "Zombie x3". Adds nothing if there are none.
+    /// </summary>
+    private int AddUnits(string heading, UnitKind kind, CombatSettings settings, int y)
     {
         List<IGrouping<string, UnitDefinition>> units = settings.Units
             .Where(unit => unit.Kind == kind)
@@ -140,24 +201,24 @@ public class BattleSelectionScene : Scene
 
         if (units.Count == 0) return y;
 
-        y = PrintWrapped(heading, Color.Gray, y);
+        y = AddWrapped(heading, Color.Gray, y);
 
         foreach (IGrouping<string, UnitDefinition> unit in units)
         {
             string name = unit.Count() > 1 ? $"{unit.Key} x{unit.Count()}" : unit.Key;
-            y = PrintWrapped($"  {name}", Color.White, y);
+            y = AddWrapped($"  {name}", Color.White, y);
         }
 
         return y + 1;
     }
 
     /// <summary>
-    /// Prints word wrapped text to the info panel and returns the next free row.
+    /// Word wraps text into the info panel's lines and returns the next free row. StartTyping draws them.
     /// </summary>
-    private int PrintWrapped(string text, Color colour, int y)
+    private int AddWrapped(string text, Color colour, int y)
     {
         foreach (string line in text.WordWrap(info.Width - 2))
-            info.Surface.Print(1, y++, line, colour);
+            lines.Add((y++, line, colour));
 
         return y;
     }
@@ -167,6 +228,13 @@ public class BattleSelectionScene : Scene
         if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Escape))
         {
             GameRoot.sceneManger.PopScene();
+            return true;
+        }
+
+        // any other key skips the typing
+        if (typing is not null && keyboard.KeysPressed.Count > 0)
+        {
+            FinishTyping();
             return true;
         }
 
