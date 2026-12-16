@@ -35,6 +35,9 @@ namespace LuanSC.Objects.Weapons
 
             t.Abilities.Add(new BasicAttack(t.Damage));
 
+            t.Manufacturer = "Found lying by the side of the road";
+            t.Description = "A mysterious, absurdly powerful weapon of unknown origin.";
+
             return t;
         }
 
@@ -64,6 +67,8 @@ namespace LuanSC.Objects.Weapons
             Weapon s = new Weapon("Shotgun", 6, p);
             s.Abilities.Add(new ShotgunAttack(s.Damage));
             s.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a shell per shot, Reload to refill
+            s.Description = "The Franchi SPAS-12 is a combat shotgun manufactured by Italian firearms company Franchi from 1979 to 2000.";
+            s.Manufacturer = "Franchi";
             return s;
         }
 
@@ -112,6 +117,7 @@ namespace LuanSC.Objects.Weapons
 
             Weapon g = new Weapon("Sentry Gun", 5, p);
             g.Abilities.Add(new RangedAttack(g.Damage));
+
             return g;
         }
 

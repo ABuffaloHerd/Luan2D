@@ -301,6 +301,7 @@ public static class LevelRegistry
                 new("ArmourCharm") { Position = new(7, 13) },
                 new("ArmourCharm") { Position = new(9, 13) },
                 new("LitFlare") { Position = new(11, 13) }, // can't be picked up
+                new("Grenade") { Position = new(13, 13) },
             ],
 
             Width = 45,

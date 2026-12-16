@@ -304,6 +304,7 @@ public partial class CombatScene
             Item item = drop.Item;
 
             Line($"{item.Glyph} {item.Name}", item.Colour);
+            Line($"Manufacturer: {item.Manufacturer}", Color.Gray); // items only, a weapon's would clutter a unit's panel
             if (drop.Count > 1) Line($"Count: {drop.Count}");
 
             y++;
