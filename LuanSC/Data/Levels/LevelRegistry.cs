@@ -89,7 +89,7 @@ public static class LevelRegistry
 
         Width = 45,
         Height = 45,
-        Description = "A spawner that summons a skeleton or a zombie every 3 of its turns. Kill it and they go with it.",
+        Description = "A monster spawner is a type of spawner found in a variety of structures. It constantly summons instances of mobs.",
     };
 
     [Battle("Penguin Test", BattleCategory.TEST, Order = 4)]
@@ -248,7 +248,7 @@ public static class LevelRegistry
 
             Width = 45,
             Height = 45,
-            Description = "A rocket launcher and things to point it at. Dummies to see the falloff, a wall and a table to hide behind, and penguins to set off.",
+            Description = "Taliban surplus.",
         };
     }
 
@@ -301,6 +301,7 @@ public static class LevelRegistry
                 new("ArmourCharm") { Position = new(7, 13) },
                 new("ArmourCharm") { Position = new(9, 13) },
                 new("LitFlare") { Position = new(11, 13) }, // can't be picked up
+                new("Grenade") { Position = new(13, 13) },
             ],
 
             Width = 45,
@@ -308,6 +309,46 @@ public static class LevelRegistry
             Description = "Potions, grenades and flares in the bag, more on the floor to walk over. One item per turn. A potion at full health is refused, so blow yourself up a little first.",
         };
     }
+
+    [Battle("Toaster Test", BattleCategory.TEST, Order = 7)]
+    public static CombatSettings ToasterTest() => new()
+    {
+        Units =
+        [
+            // water on it, by a hit or an effect, and it blows up: 40 electric magic damage, radius 2, itself included
+            new UnitDefinition
+            {
+                Kind = UnitKind.FURNITURE,
+                Name = "Toaster",
+                UnitType = UnitType.FURNITURE | UnitType.MECHANICAL,
+                Glyph = (char)254, // small square
+                Colour = Color.Silver,
+                Position = new(10, 10),
+                Hp = 20,
+                Effects = [new("Toaster", Duration: -1, Value: 40)],
+            },
+
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Saki",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'S',
+                Colour = Color.Beige,
+                Position = new(5, 5),
+                Hp = 250,
+                Speed = 100,
+                Weapon = "WaterStaff",
+                ActionLimits = {[ActionType.SPELL] = 2},
+                Resources = [new(ResourceType.MP) { Max = 250 }],
+                Spells = ["MagicCircle"]
+            },
+        ],
+
+        Width = 45,
+        Height = 45,
+        Description = "A toaster is a small electric appliance that uses radiant heat to cook sliced bread into toast. Keep away from water.",
+    };
 
     [Battle("Condition Test", BattleCategory.TEST, Order = 1)]
     public static CombatSettings ConditionTest() => new()

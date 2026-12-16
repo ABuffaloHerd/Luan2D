@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components
 {
@@ -9,6 +10,6 @@ namespace LuanSC.Data.Components
     /// </summary>
     public interface IOnTurnStartListener
     {
-        void OnTurnStart();
+        void OnTurnStart(ICombatContext context);
     }
 }

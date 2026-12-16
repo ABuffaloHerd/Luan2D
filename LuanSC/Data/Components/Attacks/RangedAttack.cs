@@ -26,6 +26,7 @@ public class RangedAttack : IAbility
     /// Damage type of the hit.
     /// </summary>
     public DamageType Type { get; init; } = DamageType.PHYSICAL;
+    public Element Element { get; init; } = Element.None;
 
     /// <summary>
     /// Colour of the projectile.
@@ -81,10 +82,11 @@ public class RangedAttack : IAbility
             Target = target,
             Amount = Damage,
             Type = Type,
+            Element = Element,
             Source = Name
         };
 
-        int dealt = healthy.TakeDamage(pain);
+        int dealt = healthy.TakeDamage(pain, context);
 
         GameEvents.Publish(new CombatEvent.DamageDealt(owner, target, dealt, Type, pain.Element));
     }

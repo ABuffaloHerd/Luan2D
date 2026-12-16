@@ -17,6 +17,7 @@ public enum UnitKind
 /// Describes one unit. CombatSettings.BuildObjects turns it into a GameObject, a fresh one every fight.
 /// Weapons, spells, AI and effects are named by their ID in IdDictionary so a level file can refer to them later.
 /// Anything left null keeps the default from PlayerGameObject or EnemyGameObject.
+/// Some fields need a component the Kind may not have. See CombatSettings.BuildObjects for which ones add it and which are skipped.
 /// </summary>
 public sealed record UnitDefinition
 {
@@ -32,9 +33,13 @@ public sealed record UnitDefinition
     public Point Position { get; init; }
 
     /// <summary>
-    /// Max HP. Units start at full health.
+    /// Max HP. Units start at full health. Skipped without an HPComponent (walls).
     /// </summary>
     public int? Hp { get; init; }
+
+    /// <summary>
+    /// Skipped without a SpeedComponent (walls, furniture), it does not make the unit take turns.
+    /// </summary>
     public int? Speed { get; init; }
 
     /// <summary>
@@ -43,7 +48,7 @@ public sealed record UnitDefinition
     public List<ResourceDefinition> Resources { get; init; } = new();
 
     /// <summary>
-    /// Per-turn limits on top of the defaults, e.g. SPELL = 1.
+    /// Per-turn limits on top of the defaults, e.g. SPELL = 1. Skipped without an ActionComponent.
     /// </summary>
     public Dictionary<ActionType, int> ActionLimits { get; init; } = new();
 
@@ -52,15 +57,19 @@ public sealed record UnitDefinition
     /// </summary>
     public Dictionary<Element, int> ElementModifiers { get; init; } = new();
 
+    /// <summary>
+    /// Weapon ID. Skipped without a WeaponComponent, e.g. on furniture.
+    /// </summary>
     public string Weapon { get; init; }
 
     /// <summary>
-    /// Spell IDs for the spellbook. Empty means no spellbook.
+    /// Spell IDs for the spellbook. Empty means no spellbook. Not empty adds a SpellbookComponent.
     /// </summary>
     public List<string> Spells { get; init; } = new();
 
     /// <summary>
     /// What the unit carries at the start, e.g. [new("Potion", 3), new("ArmourCharm")]. Position is ignored here.
+    /// Adds an InventoryComponent if the unit has none.
     /// </summary>
     public List<ItemDefinition> Items { get; init; } = new();
 
@@ -71,6 +80,7 @@ public sealed record UnitDefinition
 
     /// <summary>
     /// Applied in order at the start of combat, so Vulnerable before Armour is not the same as Armour before Vulnerable.
+    /// Adds an EffectComponent if the unit has none, e.g. furniture that's a toaster.
     /// </summary>
     public List<EffectDefinition> Effects { get; init; } = new();
 }

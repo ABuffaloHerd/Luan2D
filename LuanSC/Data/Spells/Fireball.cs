@@ -55,7 +55,7 @@ public class Fireball : CastableSpell
                 Source = Name
             };
 
-            int dealt = hp.TakeDamage(pain);
+            int dealt = hp.TakeDamage(pain, context);
 
             GameEvents.Publish(new CombatEvent.DamageDealt(caster, obj, dealt, DamageType.MAGIC, pain.Element));
         }

@@ -33,9 +33,9 @@ public class FormComponent : IComponent
     /// Everything except team and control is swapped for the kit.
     /// </summary>
     /// <param name="unitType">What the form counts as, e.g. MECHANICAL for a mech. Null keeps the owner's own.</param>
-    public static void Enter(GameObject obj, string name, int glyph, IEnumerable<IComponent> kit, UnitType? unitType = null)
+    public static void Enter(GameObject obj, string name, int glyph, IEnumerable<IComponent> kit, ICombatContext context, UnitType? unitType = null)
     {
-        obj.GetComponent<EffectComponent>()?.Clear();
+        obj.GetComponent<EffectComponent>()?.Clear(context);
 
         FormComponent form = new()
         {
@@ -52,6 +52,9 @@ public class FormComponent : IComponent
 
         obj.AddComponent(form);
 
+        // a kit with items puts their held effects on now
+        obj.GetComponent<InventoryComponent>()?.RefreshHeld(context);
+
         obj.Name = name;
         if (unitType is not null) obj.UnitType = unitType.Value;
         SetGlyph(obj, glyph);
@@ -60,7 +63,7 @@ public class FormComponent : IComponent
     /// <summary>
     /// Throws the form away and puts the owner back exactly as they were when they entered it.
     /// </summary>
-    public void Revert()
+    public void Revert(ICombatContext context)
     {
         Owner.Components.RemoveWhere(c => !IsKept(c)); // this included
 
@@ -68,7 +71,7 @@ public class FormComponent : IComponent
             Owner.Components.Add(component); // still owned by them from before
 
         // Enter cleared every effect, the ones from held items come back with the items
-        Owner.GetComponent<InventoryComponent>()?.RefreshHeld();
+        Owner.GetComponent<InventoryComponent>()?.RefreshHeld(context);
 
         Owner.Name = originalName;
         Owner.UnitType = originalUnitType;

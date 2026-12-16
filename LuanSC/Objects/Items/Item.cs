@@ -15,6 +15,7 @@ public class Item
 {
     public string Name { get; init; }
     public string Description { get; init; }
+    public string Manufacturer { get; init; } = "Found lying by the side of the road";
     public char Glyph { get; init; }
     public Color Colour { get; init; } = Color.White;
 

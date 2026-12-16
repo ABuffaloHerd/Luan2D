@@ -56,7 +56,7 @@ public class Heal : CastableSpell
             Amount = Amount
         };
 
-        int healed = patient.GetComponent<HPComponent>().Heal(healing);
+        int healed = patient.GetComponent<HPComponent>().Heal(healing, context);
 
         GameEvents.Publish(new CombatEvent.HealingDealt(caster, patient, healed));
     }

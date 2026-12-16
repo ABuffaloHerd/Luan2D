@@ -18,6 +18,7 @@ public class MagicAttack : IAbility
     public string Description => "A bolt of raw intuition that deals magic damage to a single target.";
     public int Damage { get; private set; }
     public DamageType Type => DamageType.MAGIC;
+    public Element Element { get; init; } = Element.None;
 
     /// <summary>
     /// Radius of the sparkle diamond. Only the target is hit, this is just for show.
@@ -54,10 +55,11 @@ public class MagicAttack : IAbility
             Target = target,
             Amount = Damage,
             Type = Type,
+            Element = Element,
             Source = Name
         };
 
-        int dealt = healthy.TakeDamage(pain);
+        int dealt = healthy.TakeDamage(pain, context);
 
         // origin is the target's arena cell, so the sparkles are centred on whoever got hit
         context.PlayAnimation(AnimationRegistry.Sparkle(target.Position, EffectRadius));

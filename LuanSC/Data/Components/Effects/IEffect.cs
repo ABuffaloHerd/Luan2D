@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components.Effects;
 
@@ -18,17 +19,22 @@ public interface IEffect : IComponent
     // optional, e.g. Fire for a burn. For EffectComponent.HasElement.
     Element Element => Element.None;
 
+    // The context in these hooks is the fight the owner is in. Never null: effects are only applied once the arena exists.
+
     // if implemented, this will be called when the effect is applied to the owner. This allows the effect to hurt the owner, heal the owner, or do anything else it wants when applied.
-    void OnApply();
+    void OnApply(ICombatContext context);
 
     // if implemented, this will be called when the effect is removed from the owner. This allows the effect to hurt the owner really bad once more or heal the owner really good once more.
-    void OnRemove();
+    void OnRemove(ICombatContext context);
 
     // if implemented, this will be called at the start of the owner's turn. To regenerate, hurt or whatever.
-    void OnTurnStart();
+    void OnTurnStart(ICombatContext context);
 
     // what if the effect was delayed so you had to think in game? Hopefully this adds """depth""" to the game.
-    void OnTurnEnd();
+    void OnTurnEnd(ICombatContext context);
+
+    // The modifier hooks below only change the record and have no context. Do side effects (explosions, spawns) in a listener,
+    // e.g. IDamageListener.OnDamageTaken, which sees the final amount.
 
     // if implemented, this will be called when the owner deals damage, before the target's DEF/RES. This allows the effect to boost or weaken it.
     // Runs for every source of damage (attacks, spells) because HPComponent.TakeDamage calls it, so attacks don't need to.

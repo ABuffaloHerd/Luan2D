@@ -1,3 +1,4 @@
+using LuanSC.Data.Components.AI;
 using LuanSC.Objects;
 using System;
 using System.Collections.Generic;
@@ -81,7 +82,7 @@ public class ResourceComponent : StatComponent, IHudDisplay, IOnTurnStartListene
         return true;
     }
 
-    public void OnTurnStart()
+    public void OnTurnStart(ICombatContext context)
     {
         if (RegenPerTurn != 0)
             Current += RegenPerTurn; // clamped

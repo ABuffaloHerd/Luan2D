@@ -26,13 +26,14 @@ public static class ItemRegistry
     [Register]
     public static Item Grenade(int damage = 40, int radius = 2, int range = 4)
     {
-        return new Item("Grenade", $"{damage} dmg, radius {radius}. Mind your own feet.", (char)7)
+        return new Item("Grenade", $"{damage} dmg, radius {radius}.", (char)7)
         {
             Colour = Color.Green,
             Use = new ExplosionSpell("Grenade", "", ActionType.ITEM, range, new ExplosionAttack(damage, radius))
             {
                 CastMessage = "{caster} throws a grenade!"
-            }
+            },
+            Manufacturer = "Boom! Supplies.Inc"
         };
     }
 
@@ -42,7 +43,8 @@ public static class ItemRegistry
         return new Item("Flare", "Lights up and stays where it lands.", 'i')
         {
             Colour = Color.Orange,
-            Use = new PlaceItem("Flare", "", LitFlare, range) { CastMessage = "{caster} lights a flare." }
+            Use = new PlaceItem("Flare", "", LitFlare, range) { CastMessage = "{caster} lights a flare." },
+            Manufacturer = "Boom! Supplies.Inc"
         };
     }
 
@@ -64,7 +66,8 @@ public static class ItemRegistry
         return new Item("Armour Charm", $"+{amount} DEF while held.", (char)4)
         {
             Colour = Color.Gold,
-            Held = () => new ArmourEffect(-1, amount)
+            Held = () => new ArmourEffect(-1, amount),
+            Manufacturer = "Found lying by the side of the road"
         };
     }
 }

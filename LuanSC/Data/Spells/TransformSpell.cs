@@ -34,5 +34,5 @@ public class TransformSpell : CastableSpell
     }
 
     public override void Resolve(GameObject caster, Point target, ICombatContext context)
-        => FormComponent.Enter(caster, FormName, Glyph, Kit(), FormType);
+        => FormComponent.Enter(caster, FormName, Glyph, Kit(), context, FormType);
 }

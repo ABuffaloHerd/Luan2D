@@ -1,4 +1,5 @@
 ﻿using LuanSC.Data.Components;
+using LuanSC.Data.Components.AI;
 using LuanSC.Data.Definitions;
 using LuanSC.Objects;
 using System;
@@ -53,19 +54,33 @@ namespace LuanSC.Data.Levels
         /// <summary>
         /// New game objects for every unit. Call once per fight, the objects keep their state.
         /// </summary>
-        public List<GameObject> BuildObjects()
+        /// <remarks>
+        /// A field that needs a component the unit's Kind doesn't come with:
+        ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component)
+        ///   - skips it, no error: Hp, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
+        /// StartEffects only go on units that have an EffectComponent after that, so plain furniture and walls don't get them.
+        /// </remarks>
+        /// <param name="context">the fight they're built for. Start effects and held items get it in OnApply.</param>
+        public List<GameObject> BuildObjects(ICombatContext context)
         {
             List<GameObject> objects = new();
 
             foreach (UnitDefinition unit in Units)
             {
-                GameObject obj = BuildUnit(unit);
+                GameObject obj = BuildUnit(unit, context);
 
+                // units that list their own effects get somewhere to put them, e.g. furniture that's a toaster. See remarks above.
                 EffectComponent effects = obj.GetComponent<EffectComponent>();
+                if (effects is null && unit.Effects.Count > 0)
+                {
+                    effects = new EffectComponent();
+                    obj.AddComponent(effects);
+                }
+
                 if (effects is not null)
                 {
                     foreach (EffectDefinition effect in unit.Effects.Concat(StartEffects))
-                        effects.Apply(IdDictionary.Effect(effect)); // a new effect every time, they count down their own duration
+                        effects.Apply(IdDictionary.Effect(effect), context); // a new effect every time, they count down their own duration
                 }
 
                 objects.Add(obj);
@@ -77,7 +92,7 @@ namespace LuanSC.Data.Levels
             return objects;
         }
 
-        private static GameObject BuildUnit(UnitDefinition unit)
+        private static GameObject BuildUnit(UnitDefinition unit, ICombatContext context)
         {
             ColoredGlyph glyph = new(unit.Colour, Color.Transparent, unit.Glyph);
 
@@ -134,7 +149,7 @@ namespace LuanSC.Data.Levels
                 }
 
                 foreach (ItemDefinition item in unit.Items)
-                    bag.Add(IdDictionary.Item(item.Id), item.Count);
+                    bag.Add(IdDictionary.Item(item.Id), context, item.Count);
             }
 
             return obj;

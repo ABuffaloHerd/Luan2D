@@ -38,7 +38,7 @@ namespace LuanSC.Scenes
         {
             surface.SadComponents.Add(entityManager);
 
-            foreach (var obj in settings.BuildObjects())
+            foreach (var obj in settings.BuildObjects(this))
             {
                 gameObjects.Add(obj);
                 entityManager.Add(obj);
@@ -79,7 +79,7 @@ namespace LuanSC.Scenes
             // finish up the previous turn, unless they died during it
             if (currentControlledGameObject is not null && gameObjects.Contains(currentControlledGameObject))
             {
-                currentControlledGameObject.GetComponent<EffectComponent>()?.TickEnd(msg => fightFeed.AddLine(msg));
+                currentControlledGameObject.GetComponent<EffectComponent>()?.TickEnd(this, msg => fightFeed.AddLine(msg));
                 Cull();
                 if (fightResult is not null) return;
             }
@@ -118,7 +118,7 @@ namespace LuanSC.Scenes
 
             // effect processing
             var effects = currentControlledGameObject.GetComponent<EffectComponent>();
-            effects?.Tick();
+            effects?.Tick(this);
 
             // Poison can kill the actor before they get to move
             Cull();
@@ -147,7 +147,7 @@ namespace LuanSC.Scenes
             // resource regen and anything else that ticks on its owner's turn
             foreach (IOnTurnStartListener listener in currentControlledGameObject.Components.OfType<IOnTurnStartListener>().ToList())
             {
-                listener.OnTurnStart();
+                listener.OnTurnStart(this);
             }
 
             // report to the fight feed
@@ -190,7 +190,7 @@ namespace LuanSC.Scenes
                     if (obj.GetComponent<FormComponent>() is FormComponent form)
                     {
                         string formName = obj.Name;
-                        form.Revert();
+                        form.Revert(this);
 
                         GameEvents.Publish(new CombatEvent.GenericMessage($"The {formName} is destroyed! {obj.Name} is thrown clear."));
                         RefreshTurnOrder();

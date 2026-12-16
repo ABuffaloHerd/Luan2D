@@ -26,7 +26,7 @@ public partial class CombatScene
         if (!Perform(actor, use.Inner)) return false;
 
         if (use.Item.Consumable)
-            bag.Remove(use.Item);
+            bag.Remove(use.Item, this);
 
         return true;
     }
@@ -46,7 +46,7 @@ public partial class CombatScene
 
         foreach (ItemGameObject drop in found)
         {
-            bag.Add(drop.Item, drop.Count);
+            bag.Add(drop.Item, this, drop.Count);
             RemoveGameObject(drop);
             GameEvents.Publish(new CombatEvent.GenericMessage($"{actor.Name} picks up {drop.Name}."));
         }

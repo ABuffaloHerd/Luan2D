@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components.Effects;
 
@@ -42,10 +43,10 @@ public class ConstructionEffect : IEffect
         Owner = owner;
     }
 
-    public void OnApply() { }
-    public void OnRemove() { }
-    public void OnTurnStart() { }
-    public void OnTurnEnd() { }
+    public void OnApply(ICombatContext context) { }
+    public void OnRemove(ICombatContext context) { }
+    public void OnTurnStart(ICombatContext context) { }
+    public void OnTurnEnd(ICombatContext context) { }
 
     public DamageRecord OnIncomingDamage(DamageRecord damage)
     {

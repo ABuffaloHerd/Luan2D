@@ -90,7 +90,7 @@ public static class SummonRegistry
         g.UnitType = UnitType.MECHANICAL;
         g.GetComponent<HPComponent>().Max = 50;
 
-        g.GetComponent<EffectComponent>().Apply(new ConstructionEffect(hitsRequired, builtGlyph, built =>
+        g.StartEffects.Add(new ConstructionEffect(hitsRequired, builtGlyph, built =>
         {
             built.AddComponent(new SpeedComponent(70));
             built.AddComponent(new WeaponComponent(WeaponRegistry.SentryGun()));
@@ -111,7 +111,7 @@ public static class SummonRegistry
         d.UnitType = UnitType.MECHANICAL;
         d.GetComponent<HPComponent>().Max = 50;
 
-        d.GetComponent<EffectComponent>().Apply(new ConstructionEffect(hitsRequired, (char)233, built =>
+        d.StartEffects.Add(new ConstructionEffect(hitsRequired, (char)233, built =>
         {
             Dispense dispense = new(hpAmount, metalAmount) { CastMessage = "The dispenser works." };
 
