@@ -66,6 +66,7 @@ namespace LuanSC.Data.Components
         /// <summary>
         /// Take damage. Every source of damage goes through here, so this is where all the effects get their say:
         ///   1. the attacker's effects (OnOutgoingDamage), e.g. a damage buff
+        ///   1b. DamageDice: spread and crits, only if there's an attacker
         ///   2. TotalDEF or TotalRES, base stat plus any IStatModifier effects
         ///   3. the owner's ElementModifiers, multiplied together for hits with several elements
         ///   4. the owner's effects (OnIncomingDamage), e.g. barrier or an ElementalModifierEffect
@@ -85,6 +86,9 @@ namespace LuanSC.Data.Components
             {
                 damage = attackerEffects.ProcessOutgoingDamage(damage);
             }
+
+            // spread and crits. Only hits with an attacker roll, poison and the like stay fixed
+            damage = DamageDice.Roll(damage);
 
             int taken = damage.Type switch
             {

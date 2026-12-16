@@ -129,6 +129,7 @@ public class ExplosionAttack : IAbility
                 Source = Name
             };
 
+            pain = pain.WithWeapon(this); // the weapon's spread and crit chance, rolled in TakeDamage
             int dealt = hp.TakeDamage(pain, context);
 
             GameEvents.Publish(new CombatEvent.DamageDealt(owner, obj, dealt, Type, pain.Element));

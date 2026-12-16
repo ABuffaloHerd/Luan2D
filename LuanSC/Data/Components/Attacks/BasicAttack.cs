@@ -54,6 +54,7 @@ namespace LuanSC.Data.Components.Attacks
                 Source = Name
             };
 
+            pain = pain.WithWeapon(this); // the weapon's spread and crit chance, rolled in TakeDamage
             int dealt = healthy.TakeDamage(pain, context);
 
             // origin is the target's arena cell, so the slash crosses right on whoever got hit. Length 3 keeps it to them and their neighbours

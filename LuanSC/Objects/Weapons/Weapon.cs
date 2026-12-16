@@ -18,6 +18,16 @@ namespace LuanSC.Objects.Weapons
         public string Manufacturer { get; set; } = "Found lying by the side of the road";
         public int Damage { get; set; }
 
+        /// <summary>
+        /// Multiplies the global crit chance (DamageDice.BaseCritChance) for this weapon's abilities. 1 is no change.
+        /// </summary>
+        public float CritChanceModifier { get; set; } = 1f;
+
+        /// <summary>
+        /// Percent the damage of this weapon's abilities can move up or down. Null uses DamageDice.DefaultSpread.
+        /// </summary>
+        public int? Spread { get; set; }
+
         public Pattern Range { get; private set; } = new Pattern(); // Default: single target
 
         public List<IAbility> Abilities{ get; } = new();

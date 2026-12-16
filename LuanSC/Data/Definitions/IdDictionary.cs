@@ -40,6 +40,7 @@ public static class IdDictionary
         ["Elemental"]   = e => new ElementalModifierEffect(e.Duration, e.Element, e.Value),
         ["Toaster"]     = e => new ToasterEffect(e.Duration, damage: e.Value), // Value is the blast damage
         ["Wet"]         = e => new WetEffect(e.Duration),
+        ["Focus"]       = e => new FocusEffect(e.Duration, e.Value / 100f), // Value is crit chance in whole percent, 20 is +20%
     };
 
     private static readonly Dictionary<string, Func<Item>> items = Scan<Item>(typeof(ItemRegistry));
