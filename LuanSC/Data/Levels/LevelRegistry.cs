@@ -306,7 +306,7 @@ public static class LevelRegistry
 
             Width = 45,
             Height = 45,
-            Description = "Potions, grenades and flares in the bag, more on the floor to walk over. One item per turn. A potion at full health is refused, so blow yourself up a little first.",
+            Description = "Mariah found some undelivered mail. See what's inside!",
         };
     }
 
