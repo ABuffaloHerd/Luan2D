@@ -36,6 +36,29 @@ namespace LuanSC.Scenes
         }
 
         /// <summary>
+        /// Esc leaves the scene (Exit), in every scene. Scenes with their own keys override this and call
+        /// base.ProcessKeyboard where Esc should work: at the end if their keys never use Esc,
+        /// at the start if one of them catches every key, e.g. "any key skips".
+        /// </summary>
+        public override bool ProcessKeyboard(Keyboard keyboard)
+        {
+            if (keyboard.IsKeyPressed(Keys.Escape))
+            {
+                Exit();
+                return true;
+            }
+
+            return base.ProcessKeyboard(keyboard);
+        }
+
+        /// <summary>
+        /// What Esc does. Default: back to the scene below, with the default transition.
+        /// Nothing happens if there's no scene below, e.g. on the main menu.
+        /// Override to leave in another way, e.g. a different transition or fading the music in.
+        /// </summary>
+        protected virtual void Exit() => manager.PopScene();
+
+        /// <summary>
         /// Lets go of everything the scene holds. SceneManager calls this once the scene is off screen.
         /// Don't call it from the scene's own input handlers or Update, the surfaces can't be used afterwards.
         /// </summary>

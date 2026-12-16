@@ -46,12 +46,6 @@ namespace LuanSC.Scenes
 
         public override bool ProcessKeyboard(SadConsole.Input.Keyboard keyboard)
         {
-            if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Escape))
-            {
-                manager.PopScene();
-                return true;
-            }
-
             if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Space))
             {
                 StartNextSentence();

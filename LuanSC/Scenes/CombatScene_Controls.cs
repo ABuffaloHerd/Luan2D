@@ -15,19 +15,17 @@ namespace LuanSC.Scenes
     public partial class CombatScene
     {
         private static int testint = 0;
+
+        // Esc out of a fight fades the menu music back in
+        protected override void Exit() => manager.PopScene(fadeInMusic: true);
+
         public override bool ProcessKeyboard(Keyboard keyboard)
         {
             // aiming a spell takes over the keyboard, Esc cancels instead of quitting
             if (IsTargeting)
                 return ProcessTargetingKeyboard(keyboard);
 
-            if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Escape))
-            {
-                manager.PopScene(fadeInMusic: true);
-                return true;
-            }
-
-            // Always allow escape to work
+            // Esc is handled by base.ProcessKeyboard (Scene), so it works on AI turns and after everyone is dead too
             if (currentControlledGameObject?.GetComponent<AIComponent>() is not null)
                 return base.ProcessKeyboard(keyboard);
 
