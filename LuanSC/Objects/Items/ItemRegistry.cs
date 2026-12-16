@@ -1,3 +1,4 @@
+using LuanSC.Data;
 using LuanSC.Data.Definitions;
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.Attacks;
@@ -34,6 +35,21 @@ public static class ItemRegistry
                 CastMessage = "{caster} throws a grenade!"
             },
             Manufacturer = "Boom! Supplies.Inc"
+        };
+    }
+
+    [Register]
+    public static Item WaterBottle(int damage = 1, int radius = 1, int range = 4, int wetTurns = 3)
+    {
+        return new Item("Tongariro Natural Spring Water", $"{damage} water dmg, radius {radius}. Bursts where it lands, everything hit is wet for {wetTurns} turns.", (char)173)
+        {
+            Colour = Color.DeepSkyBlue,
+            Use = new ExplosionSpell("Water Bottle", "", ActionType.ITEM, range,
+                new ExplosionAttack(damage, radius) { Element = Element.Water, Colour = Color.DeepSkyBlue, OnHit = () => new WetEffect(wetTurns) })
+            {
+                CastMessage = "{caster} throws a water bottle!"
+            },
+            Manufacturer = "Tongariro Water Limited"
         };
     }
 

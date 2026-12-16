@@ -341,8 +341,21 @@ public static class LevelRegistry
                 Weapon = "WaterStaff",
                 ActionLimits = {[ActionType.SPELL] = 2},
                 Resources = [new(ResourceType.MP) { Max = 250 }],
-                Spells = ["MagicCircle"]
+                Spells = ["MagicCircle"],
+                Items = [new("WaterBottle", 3)],
             },
+
+            new UnitDefinition
+            {
+                Kind = UnitKind.ENEMY,
+                Name = "Target Dummy",
+                UnitType = UnitType.MECHANICAL, // a construct, not alive
+                Glyph = 'T',
+                Colour = Color.White,
+                Position = new(15, 15),
+                Hp = 100,
+                Speed = 50,
+            }
         ],
 
         Width = 45,

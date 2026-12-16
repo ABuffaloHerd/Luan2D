@@ -39,6 +39,7 @@ public static class IdDictionary
         ["Volatile3"]   = e => new VolatileEffect(e.Duration, damage: 160, radius: 8),
         ["Elemental"]   = e => new ElementalModifierEffect(e.Duration, e.Element, e.Value),
         ["Toaster"]     = e => new ToasterEffect(e.Duration, damage: e.Value), // Value is the blast damage
+        ["Wet"]         = e => new WetEffect(e.Duration),
     };
 
     private static readonly Dictionary<string, Func<Item>> items = Scan<Item>(typeof(ItemRegistry));

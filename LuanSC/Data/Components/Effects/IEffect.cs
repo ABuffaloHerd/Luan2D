@@ -16,8 +16,27 @@ public interface IEffect : IComponent
     // what kind of effect this is, for EffectComponent.HasTag. Untagged effects can still be found by type with Has<T>.
     EffectTag Tags => EffectTag.None;
 
-    // optional, e.g. Fire for a burn. For EffectComponent.HasElement.
+    // what the effect is made of, e.g. Fire for a burn. For EffectComponent.HasElement and IEffectAppliedListener.
+    // Not what it changes: a Fire Resistance is None, see ElementalModifierEffect.Affects.
     Element Element => Element.None;
+
+    // True: every Apply adds another one, e.g. two Poisons, or one Armour per charm held.
+    // False: a copy landing on an owner that already has an active one with the same type and Name refreshes it instead,
+    // see Refresh. Wet, Toaster, Volatile and elemental traits don't stack.
+    bool Stackable => true;
+
+    // Called on the effect already there when a copy of it lands and Stackable is false. The copy is thrown away,
+    // it never gets SetOwner or OnApply. The default keeps the longer duration. Override to merge values too.
+    void Refresh(IEffect incoming, ICombatContext context) => KeepLonger(this, incoming);
+
+    /// <summary>
+    /// The default refresh: permanent wins, otherwise the longer duration. Never shortens an effect.
+    /// </summary>
+    static void KeepLonger(IEffect existing, IEffect incoming)
+    {
+        if (existing.Duration < 0 || incoming.Duration < 0) existing.Duration = -1;
+        else existing.Duration = Math.Max(existing.Duration, incoming.Duration);
+    }
 
     // The context in these hooks is the fight the owner is in. Never null: effects are only applied once the arena exists.
 

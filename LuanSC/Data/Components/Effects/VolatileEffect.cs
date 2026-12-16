@@ -18,6 +18,18 @@ public class VolatileEffect : IEffect, IDeathListener
     public GameObject Owner { get; private set; }
 
     public int Duration { get; set; }
+    public bool Stackable => false; // two would explode twice. Volatile1 and Volatile2 share the name, so the second refreshes the first
+
+    // a bigger bomb replaces a smaller one
+    public void Refresh(IEffect incoming, ICombatContext context)
+    {
+        IEffect.KeepLonger(this, incoming);
+        if (incoming is VolatileEffect other)
+        {
+            Damage = Math.Max(Damage, other.Damage);
+            Radius = Math.Max(Radius, other.Radius);
+        }
+    }
     public int Damage { get; set; }
     public int Radius { get; set; }
 
