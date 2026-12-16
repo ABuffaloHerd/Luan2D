@@ -21,12 +21,8 @@ public class BattleSelectionScene : Scene
     CombatSettings? selected;
     bool launchHovered;
 
-    // how long the info panel takes to type out. Every line types at the same time, so they all finish together
-    static readonly TimeSpan TYPE_TIME = TimeSpan.FromMilliseconds(300);
-
-    // what the info panel shows, kept so a skip can print it all at once
-    readonly List<(int Y, string Text, Color Colour)> lines = new();
-    ConcurrentInstructions? typing;
+    // the info panel types out, every line at once
+    TypedText text;
 
     public override string Music => "menu";
     // 2 while browsing, 4 when a battle is selected, 5 while the mouse is on SEND IT as well.
@@ -100,7 +96,8 @@ public class BattleSelectionScene : Scene
         bp.DrawBorder = true;
 
         Border b = new(info, bp);
-        info.MouseButtonClicked += (s, e) => FinishTyping();
+        text = new TypedText(info);
+        info.MouseButtonClicked += (s, e) => text.Finish();
 
         Children.Add(controls);
         Children.Add(info);
@@ -118,9 +115,7 @@ public class BattleSelectionScene : Scene
         launch.IsEnabled = selected is not null;
         MusicPlayer.SetLayers(MusicLayers);
 
-        StopTyping();
-        info.Surface.Clear();
-        lines.Clear();
+        text.Clear();
 
         if (battle is null || selected is null)
         {
@@ -139,54 +134,7 @@ public class BattleSelectionScene : Scene
             AddUnits("Enemies", UnitKind.ENEMY, selected, y);
         }
 
-        StartTyping();
-    }
-
-    /// <summary>
-    /// Types every line in the panel at the same time, one DrawString per line. They all take TYPE_TIME, so long lines type faster.
-    /// </summary>
-    private void StartTyping()
-    {
-        ConcurrentInstructions set = new(lines
-            .Select(line => new DrawString(new ColoredString(line.Text, line.Colour, info.Surface.DefaultBackground), TYPE_TIME)
-            {
-                Position = new(1, line.Y)
-            })
-            .ToList())
-        {
-            RemoveOnFinished = true
-        };
-
-        // only forget it if a newer one hasn't taken its place
-        set.Finished += (s, e) => { if (typing == set) typing = null; };
-
-        typing = set;
-        info.SadComponents.Add(set);
-    }
-
-    /// <summary>
-    /// Stops the typing where it is. DrawString doesn't know the panel was cleared, so it has to go before the panel changes.
-    /// </summary>
-    private void StopTyping()
-    {
-        if (typing is null) return;
-
-        info.SadComponents.Remove(typing);
-        typing = null;
-    }
-
-    /// <summary>
-    /// Skip. Stops the typing and prints every line in full. Does nothing when the typing is done.
-    /// </summary>
-    private void FinishTyping()
-    {
-        if (typing is null) return;
-
-        StopTyping();
-        info.Surface.Clear();
-
-        foreach ((int y, string text, Color colour) in lines)
-            info.Surface.Print(1, y, text, colour);
+        text.Start();
     }
 
     /// <summary>
@@ -213,31 +161,22 @@ public class BattleSelectionScene : Scene
     }
 
     /// <summary>
-    /// Word wraps text into the info panel's lines and returns the next free row. StartTyping draws them.
+    /// Word wraps a line into the info panel and returns the next free row. Start types them out.
     /// </summary>
-    private int AddWrapped(string text, Color colour, int y)
-    {
-        foreach (string line in text.WordWrap(info.Width - 2))
-            lines.Add((y++, line, colour));
-
-        return y;
-    }
+    private int AddWrapped(string line, Color colour, int y) => text.Add(line, colour, y);
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(SadConsole.Input.Keys.Escape))
-        {
-            GameRoot.sceneManger.PopScene();
-            return true;
-        }
+        // Esc first, the typing skip below takes every key
+        if (base.ProcessKeyboard(keyboard)) return true;
 
         // any other key skips the typing
-        if (typing is not null && keyboard.KeysPressed.Count > 0)
+        if (text.IsTyping && keyboard.KeysPressed.Count > 0)
         {
-            FinishTyping();
+            text.Finish();
             return true;
         }
 
-        return base.ProcessKeyboard(keyboard);
+        return false;
     }
 }

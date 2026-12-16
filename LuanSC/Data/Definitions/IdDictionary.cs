@@ -62,6 +62,11 @@ public static class IdDictionary
     public static IEffect Effect(EffectDefinition spec) => Find(effects, spec.Id, "effect")(spec);
     public static Item Item(string id) => Find(items, id, "item")();
 
+    // every registered ID, e.g. for the item index. Each call to Weapon(id) and the like makes a new one
+    public static IEnumerable<string> WeaponIds => weapons.Keys;
+    public static IEnumerable<string> SpellIds => spells.Keys;
+    public static IEnumerable<string> ItemIds => items.Keys;
+
     /// <summary>
     /// A new resource of this type. Types without a factory get a plain pool, the spec fills in the rest.
     /// </summary>
