@@ -130,6 +130,8 @@ namespace LuanSC.Objects.Weapons
 
             Weapon f = new Weapon("Hydraulic Fists", 25, p);
             f.Abilities.Add(new BasicAttack(f.Damage));
+
+            f.Manufacturer = "Luna";
             return f;
         }
 
@@ -166,6 +168,9 @@ namespace LuanSC.Objects.Weapons
 
             Weapon m = new Weapon("Mana Lens", 20, p);
             m.Abilities.Add(new MagicAttack(m.Damage));
+
+            m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens is perfect for beginners.";
+            m.Manufacturer = "Institution of Magical Research";
             return m;
         }
 
