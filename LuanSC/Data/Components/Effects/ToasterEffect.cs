@@ -15,6 +15,7 @@ public class ToasterEffect : IEffect, IDamageListener, IEffectAppliedListener
     public string Name => "Toaster";
     public GameObject Owner { get; private set; }
     public Element Element => Element.Electric;
+    public bool Stackable => false; // one toaster, one explosion
 
     public int Duration { get; set; }
     public int Damage { get; }

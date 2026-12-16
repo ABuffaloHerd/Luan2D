@@ -1,5 +1,6 @@
 using LuanSC.Data.Animations;
 using LuanSC.Data.Components.AI;
+using LuanSC.Data.Components.Effects;
 using LuanSC.Objects;
 using LuanSC.Utils;
 using System;
@@ -51,6 +52,12 @@ public class ExplosionAttack : IAbility
     /// Colour of the shot on its way to the target.
     /// </summary>
     public Color ProjectileColor { get; init; } = Color.White;
+
+    /// <summary>
+    /// Makes an effect for each unit the blast hits, applied after its damage, e.g. () => new WetEffect(3).
+    /// Units it kills and units without an EffectComponent get nothing. Null applies nothing.
+    /// </summary>
+    public Func<IEffect> OnHit { get; init; }
 
     /// <param name="damage">Damage at the centre, before DEF and RES.</param>
     /// <param name="radius">How far it reaches.</param>
@@ -125,6 +132,9 @@ public class ExplosionAttack : IAbility
             int dealt = hp.TakeDamage(pain, context);
 
             GameEvents.Publish(new CombatEvent.DamageDealt(owner, obj, dealt, Type, pain.Element));
+
+            if (OnHit is not null && hp.IsAlive)
+                obj.GetComponent<EffectComponent>()?.Apply(OnHit(), context);
         }
     }
 

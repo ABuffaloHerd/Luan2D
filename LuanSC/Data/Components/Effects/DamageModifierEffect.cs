@@ -38,6 +38,10 @@ public abstract class DamageModifierEffect : IEffect
         GameEvents.Publish(new CombatEvent.EffectExpired(Owner, Name));
     }
 
+    // virtual here because this is the class that implements IEffect. A subclass declaring its own wouldn't replace the interface default
+    public virtual bool Stackable => true;
+    public virtual void Refresh(IEffect incoming, ICombatContext context) => IEffect.KeepLonger(this, incoming);
+
     public void OnTurnStart(ICombatContext context) { }
     public void OnTurnEnd(ICombatContext context) { }
 

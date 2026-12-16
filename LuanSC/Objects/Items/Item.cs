@@ -37,6 +37,7 @@ public class Item
 
     /// <summary>
     /// Makes the effect the carrier gets while they hold this. Called once per item held. Use a duration of -1.
+    /// It must be Stackable: the bag keeps track of each effect it put on, a refresh would leave it with one it can't find.
     /// </summary>
     public Func<IEffect> Held { get; init; }
 

@@ -19,21 +19,37 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
     /// <summary>
     /// Puts effect on the owner and runs its OnApply. Then the effects already there that listen
     /// (IEffectAppliedListener) are told, oldest first. One of them can remove the new effect again.
+    /// If effect isn't Stackable and the owner already has an active one with the same type and Name, that one
+    /// is refreshed instead (IEffect.Refresh, no OnApply) and the listeners are told about it, not the copy.
     /// </summary>
     public void Apply(IEffect effect, ICombatContext context)
     {
         List<IEffect> already = effects.ToList();
 
-        effects.Add(effect);
-        effect.SetOwner(Owner);
-        effect.OnApply(context);
-
-        foreach (IEffectAppliedListener listener in already.Where(e => !e.IsExpired).OfType<IEffectAppliedListener>())
+        IEffect landed = effect.Stackable ? null : FindSame(effect);
+        if (landed is not null)
         {
-            if (!effects.Contains(effect)) break; // refused by an earlier listener, nothing more to react to
-            listener.OnEffectApplied(effect, context);
+            landed.Refresh(effect, context);
+            string duration = landed.Duration < 0 ? "permanent" : $"{landed.Duration} turn{(landed.Duration == 1 ? "" : "s")}";
+            GameEvents.Publish(new CombatEvent.GenericMessage($"{Owner.Name}'s {landed.Name} is refreshed ({duration})."));
+        }
+        else
+        {
+            landed = effect;
+            effects.Add(effect);
+            effect.SetOwner(Owner);
+            effect.OnApply(context);
+        }
+
+        foreach (IEffectAppliedListener listener in already.Where(e => !e.IsExpired && e != landed).OfType<IEffectAppliedListener>())
+        {
+            if (!effects.Contains(landed)) break; // refused by an earlier listener, nothing more to react to
+            listener.OnEffectApplied(landed, context);
         }
     }
+
+    // the active effect a non-stacking copy refreshes. Type and Name both, so Fire Weakness and Water Weakness stay apart
+    private IEffect FindSame(IEffect copy) => Effects.FirstOrDefault(e => e.GetType() == copy.GetType() && e.Name == copy.Name);
 
     // QUERIES. Expired effects are skipped, they're only waiting for the next tick to be removed.
 

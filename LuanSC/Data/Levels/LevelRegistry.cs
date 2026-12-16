@@ -306,7 +306,7 @@ public static class LevelRegistry
 
             Width = 45,
             Height = 45,
-            Description = "Potions, grenades and flares in the bag, more on the floor to walk over. One item per turn. A potion at full health is refused, so blow yourself up a little first.",
+            Description = "Mariah found some undelivered mail. See what's inside!",
         };
     }
 
@@ -341,8 +341,21 @@ public static class LevelRegistry
                 Weapon = "WaterStaff",
                 ActionLimits = {[ActionType.SPELL] = 2},
                 Resources = [new(ResourceType.MP) { Max = 250 }],
-                Spells = ["MagicCircle"]
+                Spells = ["MagicCircle"],
+                Items = [new("WaterBottle", 3)],
             },
+
+            new UnitDefinition
+            {
+                Kind = UnitKind.ENEMY,
+                Name = "Target Dummy",
+                UnitType = UnitType.MECHANICAL, // a construct, not alive
+                Glyph = 'T',
+                Colour = Color.White,
+                Position = new(15, 15),
+                Hp = 100,
+                Speed = 50,
+            }
         ],
 
         Width = 45,
