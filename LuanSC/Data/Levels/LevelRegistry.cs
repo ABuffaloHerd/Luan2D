@@ -89,7 +89,7 @@ public static class LevelRegistry
 
         Width = 45,
         Height = 45,
-        Description = "A spawner that summons a skeleton or a zombie every 3 of its turns. Kill it and they go with it.",
+        Description = "A monster spawner is a type of spawner found in a variety of structures. It constantly summons instances of mobs.",
     };
 
     [Battle("Penguin Test", BattleCategory.TEST, Order = 4)]
@@ -248,7 +248,7 @@ public static class LevelRegistry
 
             Width = 45,
             Height = 45,
-            Description = "A rocket launcher and things to point it at. Dummies to see the falloff, a wall and a table to hide behind, and penguins to set off.",
+            Description = "Taliban surplus.",
         };
     }
 

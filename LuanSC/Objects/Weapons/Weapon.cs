@@ -15,6 +15,7 @@ namespace LuanSC.Objects.Weapons
     {
         public string Name { get; set; }
         public string Description { get; set; }
+        public string Manufacturer { get; set; } = "Found lying by the side of the road";
         public int Damage { get; set; }
 
         public Pattern Range { get; private set; } = new Pattern(); // Default: single target
