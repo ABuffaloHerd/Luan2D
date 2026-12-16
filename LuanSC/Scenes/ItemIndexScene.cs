@@ -24,8 +24,7 @@ namespace LuanSC.Scenes;
 /// </summary>
 public class ItemIndexScene : Scene
 {
-    public override string Music => "menu";
-    public override int MusicLayers => 3;
+    public override string Music => "fffdsfdf.ogg";
 
     /// <summary>
     /// Left half, the tabs with a list in each.
@@ -156,7 +155,7 @@ public class ItemIndexScene : Scene
         }
 
         if (item.Held is null && item.Use is null)
-            text.Add("It does nothing. It's just there.", Color.Gray, y);
+            text.Add("Useless.", Color.Gray, y);
     }
 
     private void ShowWeapon(Weapon weapon)

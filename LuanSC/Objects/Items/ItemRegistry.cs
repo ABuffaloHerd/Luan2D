@@ -98,4 +98,15 @@ public static class ItemRegistry
             Manufacturer = "Found lying by the side of the road"
         };
     }
+
+    [Register]
+    public static Item Catalogue()
+    {
+        return new Item("Boom! Supplies Catalogue", "You know, they jack up their prices before big sale seasons then drop them again.", (char)6)
+        {
+            Colour = Color.Cyan,
+            Use = null,
+            Manufacturer = "Boom! Supplies.Inc"
+        };
+    }
 }
