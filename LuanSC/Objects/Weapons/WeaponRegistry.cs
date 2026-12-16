@@ -149,6 +149,7 @@ namespace LuanSC.Objects.Weapons
             z.Abilities.Add(new BasicTrueDamageAttack(z.Damage));
             return z;
         }
+
         [Register]
         public static Weapon ManaLens()
         {
@@ -160,6 +161,23 @@ namespace LuanSC.Objects.Weapons
             Weapon m = new Weapon("Mana Lens", 20, p);
             m.Abilities.Add(new MagicAttack(m.Damage));
             return m;
+        }
+
+        [Register]
+        public static Weapon WaterStaff()
+        {
+            Pattern p = new();
+            p.Mark(0, -1).Mark(0, -2).Mark(0, -3);
+            Weapon w = new Weapon("Water Staff", 15, p);
+
+            MagicAttack water = new(w.Damage)
+            {
+                Element = Element.Water,
+                EffectRadius = 2
+            };
+
+            w.Abilities.Add(water);
+            return w;
         }
     }
 }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components
 {
@@ -71,8 +72,9 @@ namespace LuanSC.Data.Components
         /// Attacks and spells just send the base damage.
         /// </summary>
         /// <param name="damage">the amount of hurt to receive</param>
+        /// <param name="context">the fight, passed on to the damage listeners</param>
         /// <returns>the amount of hurt taken by this component, after effect processing</returns>
-        public int TakeDamage(DamageRecord damage)
+        public int TakeDamage(DamageRecord damage, ICombatContext context)
         {
             // corpses stay dead and keep their real killing blow in LastHit
             if (!IsAlive) return 0;
@@ -121,18 +123,18 @@ namespace LuanSC.Data.Components
             // notify damage listeners
             if (Owner is not null)
             {
-                foreach (IDamageListener listener in Owner.Components.OfType<IDamageListener>())
+                foreach (IDamageListener listener in Owner.Components.OfType<IDamageListener>().ToList())
                 {
-                    listener.OnDamageTaken(damage with { Amount = taken });
+                    listener.OnDamageTaken(damage with { Amount = taken }, context);
                 }
             }
 
             // notify listeners if damage is dealt
             if (damage.Attacker is not null)
             {
-                foreach (IDamageDealtListener listener in damage.Attacker.Components.OfType<IDamageDealtListener>())
+                foreach (IDamageDealtListener listener in damage.Attacker.Components.OfType<IDamageDealtListener>().ToList())
                 {
-                    listener.OnDamageDealt(damage with { Amount = taken });
+                    listener.OnDamageDealt(damage with { Amount = taken }, context);
                 }
             }
 
@@ -148,8 +150,9 @@ namespace LuanSC.Data.Components
         /// Spells and effects just send the base amount.
         /// </summary>
         /// <param name="healthy">the amount of healing to receive</param>
+        /// <param name="context">the fight, passed on to the healing listeners</param>
         /// <returns>the HP actually restored, after effects and the Max cap</returns>
-        public int Heal(HealingRecord healthy)
+        public int Heal(HealingRecord healthy, ICombatContext context)
         {
             // no raising the dead
             if (!IsAlive) return 0;
@@ -177,18 +180,18 @@ namespace LuanSC.Data.Components
             // notify healing listeners
             if (Owner is not null)
             {
-                foreach (IHealingListener listener in Owner.Components.OfType<IHealingListener>())
+                foreach (IHealingListener listener in Owner.Components.OfType<IHealingListener>().ToList())
                 {
-                    listener.OnHealingReceived(final);
+                    listener.OnHealingReceived(final, context);
                 }
             }
 
             // notify the healer's listeners
             if (healthy.Healer is not null)
             {
-                foreach (IHealingGivenListener listener in healthy.Healer.Components.OfType<IHealingGivenListener>())
+                foreach (IHealingGivenListener listener in healthy.Healer.Components.OfType<IHealingGivenListener>().ToList())
                 {
-                    listener.OnHealingGiven(final);
+                    listener.OnHealingGiven(final, context);
                 }
             }
 

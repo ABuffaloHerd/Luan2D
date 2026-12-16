@@ -33,10 +33,10 @@ public class VolatileEffect : IEffect, IDeathListener
         Owner = owner;
     }
 
-    public void OnApply() { }
-    public void OnRemove() { }
-    public void OnTurnStart() { }
-    public void OnTurnEnd() { }
+    public void OnApply(ICombatContext context) { }
+    public void OnRemove(ICombatContext context) { }
+    public void OnTurnStart(ICombatContext context) { }
+    public void OnTurnEnd(ICombatContext context) { }
 
     public void OnDeath(ICombatContext context)
     {

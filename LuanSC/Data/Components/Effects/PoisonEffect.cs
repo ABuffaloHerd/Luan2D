@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components.Effects;
 
@@ -26,7 +27,7 @@ public class PoisonEffect : IEffect
         Damage = damage;
     }
 
-    public void OnApply()
+    public void OnApply(ICombatContext context)
     {
         // do nothing
     }
@@ -36,17 +37,17 @@ public class PoisonEffect : IEffect
         // do nothing
     }
 
-    public void OnRemove()
+    public void OnRemove(ICombatContext context)
     {
         // do nothing
     }
 
-    public void OnTurnEnd()
+    public void OnTurnEnd(ICombatContext context)
     {
         // do nothing
     }
 
-    public void OnTurnStart()
+    public void OnTurnStart(ICombatContext context)
     {
         // produce a new damage record for the poison damage and apply it to the owner
         DamageRecord damage = new()
@@ -58,7 +59,7 @@ public class PoisonEffect : IEffect
             Source = Name
         };
 
-        int taken = Owner.GetComponent<HPComponent>().TakeDamage(damage);
+        int taken = Owner.GetComponent<HPComponent>().TakeDamage(damage, context);
         GameEvents.Publish(new CombatEvent.DamageDealt(null, Owner, taken, damage.Type, damage.Element)); // what got through RES and barriers, not the raw poison
         GameEvents.Publish(new CombatEvent.GenericMessage($"{Duration} turns remaining."));
     }

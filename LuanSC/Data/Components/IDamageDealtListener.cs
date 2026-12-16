@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components
 {
@@ -10,6 +11,6 @@ namespace LuanSC.Data.Components
     /// </summary>
     public interface IDamageDealtListener
     {
-        void OnDamageDealt(DamageRecord damage);
+        void OnDamageDealt(DamageRecord damage, ICombatContext context);
     }
 }

@@ -15,6 +15,7 @@ public class BasicTrueDamageAttack : IAbility
 
     public int Damage { get; private set; }
     public DamageType Type => DamageType.TRUE;
+    public Element Element { get; init; } = Element.None;
 
     public BasicTrueDamageAttack(int damage)
     {
@@ -48,10 +49,11 @@ public class BasicTrueDamageAttack : IAbility
             Target = target,
             Amount = Damage,
             Type = Type,
+            Element = Element,
             Source = Name
         };
 
-        int dealt = healthy.TakeDamage(pain);
+        int dealt = healthy.TakeDamage(pain, context);
 
         // pUBLISH A DAMAGE DEALT EVENT
         var damageDealtEvent = new CombatEvent.DamageDealt

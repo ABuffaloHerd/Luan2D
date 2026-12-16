@@ -122,7 +122,7 @@ public class ExplosionAttack : IAbility
                 Source = Name
             };
 
-            int dealt = hp.TakeDamage(pain);
+            int dealt = hp.TakeDamage(pain, context);
 
             GameEvents.Publish(new CombatEvent.DamageDealt(owner, obj, dealt, Type, pain.Element));
         }

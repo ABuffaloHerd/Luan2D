@@ -1,3 +1,4 @@
+using LuanSC.Data.Components.AI;
 using LuanSC.Data.Components.Effects;
 using LuanSC.Objects;
 using LuanSC.Objects.Items;
@@ -29,7 +30,7 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
 
     public int Count(Item item) => Find(item)?.Count ?? 0;
 
-    public void Add(Item item, int count = 1)
+    public void Add(Item item, ICombatContext context, int count = 1)
     {
         if (count <= 0) return;
 
@@ -41,17 +42,17 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
         }
 
         stack.Count += count;
-        RefreshHeld();
+        RefreshHeld(context);
     }
 
     /// <returns>false if there aren't that many. Nothing is taken in this case.</returns>
-    public bool Remove(Item item, int count = 1)
+    public bool Remove(Item item, ICombatContext context, int count = 1)
     {
         Stack stack = Find(item);
         if (stack is null || stack.Count < count) return false;
 
         stack.Count -= count;
-        RefreshHeld(); // before the stack goes, so its effects come off
+        RefreshHeld(context); // before the stack goes, so its effects come off
 
         if (stack.Count == 0) stacks.Remove(stack);
         return true;
@@ -59,9 +60,9 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
 
     /// <summary>
     /// Makes the held effects on the owner match the stacks again. Safe to call any time.
-    /// Add and Remove call it, and so does anything that wipes effects behind our back (FormComponent.Revert).
+    /// Add and Remove call it, and so does anything that wipes effects behind our back (FormComponent.Enter and Revert).
     /// </summary>
-    public void RefreshHeld()
+    public void RefreshHeld(ICombatContext context)
     {
         EffectComponent effects = Owner?.GetComponent<EffectComponent>();
         if (effects is null) return;
@@ -76,7 +77,7 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
             while (stack.Held.Count < stack.Count)
             {
                 IEffect effect = stack.Item.Held();
-                effects.Apply(effect);
+                effects.Apply(effect, context);
                 stack.Held.Add(effect);
             }
 
@@ -84,18 +85,18 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
             {
                 IEffect effect = stack.Held[^1];
                 stack.Held.RemoveAt(stack.Held.Count - 1);
-                effects.Remove(effect);
+                effects.Remove(effect, context);
             }
         }
     }
 
     // catches anything that stripped a held effect during the round, e.g. a cleanse
-    public void OnTurnStart() => RefreshHeld();
+    public void OnTurnStart(ICombatContext context) => RefreshHeld(context);
 
+    // no RefreshHeld here, there's no fight to apply effects in. Add, Remove and the form changes do it.
     public void SetOwner(GameObject owner)
     {
         Owner = owner;
-        RefreshHeld();
     }
 
     private Stack Find(Item item) => stacks.FirstOrDefault(s => s.Item.Name == item.Name);

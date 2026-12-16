@@ -16,6 +16,7 @@ namespace LuanSC.Data.Components.Attacks
         public string Description => "A basic slashing attack that deals damage to a single target. Type configurable.";
         public int Damage { get; private set; }
         public DamageType Type { get; set; } = DamageType.PHYSICAL;
+        public Element Element { get; init; } = Element.None;
 
         public BasicAttack(int damage)
         {
@@ -49,10 +50,11 @@ namespace LuanSC.Data.Components.Attacks
                 Target = target,
                 Amount = Damage,
                 Type = Type,
+                Element = Element,
                 Source = Name
             };
 
-            int dealt = healthy.TakeDamage(pain);
+            int dealt = healthy.TakeDamage(pain, context);
 
             // origin is the target's arena cell, so the slash crosses right on whoever got hit. Length 3 keeps it to them and their neighbours
             context.PlayAnimation(AnimationRegistry.Slash(target.Position, 3, Color.White));

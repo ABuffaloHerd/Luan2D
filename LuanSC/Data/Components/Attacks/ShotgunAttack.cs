@@ -21,6 +21,7 @@ public class ShotgunAttack : IAbility
 
     public int Damage { get; private set; }
     public DamageType Type => DamageType.PHYSICAL;
+    public Element Element { get; init; } = Element.None;
 
     public ShotgunAttack(int damage)
     {
@@ -65,10 +66,11 @@ public class ShotgunAttack : IAbility
                 Target = target,
                 Amount = Damage,
                 Type = Type,
+                Element = Element,
                 Source = Name
             };
 
-            int dealt = healthy.TakeDamage(pain);
+            int dealt = healthy.TakeDamage(pain, context);
             hitAnything = true;
 
             GameEvents.Publish(new CombatEvent.DamageDealt(owner, target, dealt, Type, pain.Element));

@@ -309,6 +309,46 @@ public static class LevelRegistry
         };
     }
 
+    [Battle("Toaster Test", BattleCategory.TEST, Order = 7)]
+    public static CombatSettings ToasterTest() => new()
+    {
+        Units =
+        [
+            // water on it, by a hit or an effect, and it blows up: 40 electric magic damage, radius 2, itself included
+            new UnitDefinition
+            {
+                Kind = UnitKind.FURNITURE,
+                Name = "Toaster",
+                UnitType = UnitType.FURNITURE | UnitType.MECHANICAL,
+                Glyph = (char)254, // small square
+                Colour = Color.Silver,
+                Position = new(10, 10),
+                Hp = 20,
+                Effects = [new("Toaster", Duration: -1, Value: 40)],
+            },
+
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Saki",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'S',
+                Colour = Color.Beige,
+                Position = new(5, 5),
+                Hp = 250,
+                Speed = 100,
+                Weapon = "WaterStaff",
+                ActionLimits = {[ActionType.SPELL] = 2},
+                Resources = [new(ResourceType.MP) { Max = 250 }],
+                Spells = ["MagicCircle"]
+            },
+        ],
+
+        Width = 45,
+        Height = 45,
+        Description = "A toaster is a small electric appliance that uses radiant heat to cook sliced bread into toast. Keep away from water.",
+    };
+
     [Battle("Condition Test", BattleCategory.TEST, Order = 1)]
     public static CombatSettings ConditionTest() => new()
     {

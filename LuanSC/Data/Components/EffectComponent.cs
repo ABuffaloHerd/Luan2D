@@ -16,11 +16,23 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
 
     private List<IEffect> effects = new();
 
-    public void Apply(IEffect effect)
+    /// <summary>
+    /// Puts effect on the owner and runs its OnApply. Then the effects already there that listen
+    /// (IEffectAppliedListener) are told, oldest first. One of them can remove the new effect again.
+    /// </summary>
+    public void Apply(IEffect effect, ICombatContext context)
     {
+        List<IEffect> already = effects.ToList();
+
         effects.Add(effect);
         effect.SetOwner(Owner);
-        effect.OnApply();
+        effect.OnApply(context);
+
+        foreach (IEffectAppliedListener listener in already.Where(e => !e.IsExpired).OfType<IEffectAppliedListener>())
+        {
+            if (!effects.Contains(effect)) break; // refused by an earlier listener, nothing more to react to
+            listener.OnEffectApplied(effect, context);
+        }
     }
 
     // QUERIES. Expired effects are skipped, they're only waiting for the next tick to be removed.
@@ -71,54 +83,56 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
 
     public bool HasElement(Element element) => WithElement(element).Any();
 
-    public void Remove(IEffect effect)
+    public void Remove(IEffect effect, ICombatContext context)
     {
         if (effects.Remove(effect))
         {
-            effect.OnRemove();
+            effect.OnRemove(context);
         }
     }
 
     /// <summary>
     /// Removes every effect. Each one still gets its OnRemove.
     /// </summary>
-    public void Clear()
+    public void Clear(ICombatContext context)
     {
         foreach (var effect in effects.ToList())
         {
-            Remove(effect);
+            Remove(effect, context);
         }
     }
 
-    public void OnDamageDealt(DamageRecord damage)
+    // The listener loops below work on a copy: a listener can explode, kill or apply effects, and change the list.
+
+    public void OnDamageDealt(DamageRecord damage, ICombatContext context)
     {
-        foreach (var effect in effects.OfType<IDamageDealtListener>())
+        foreach (var effect in effects.OfType<IDamageDealtListener>().ToList())
         {
-            effect.OnDamageDealt(damage);
+            effect.OnDamageDealt(damage, context);
         }
     }
 
-    public void OnDamageTaken(DamageRecord damage)
+    public void OnDamageTaken(DamageRecord damage, ICombatContext context)
     {
-        foreach (var effect in effects.OfType<IDamageListener>())
+        foreach (var effect in effects.OfType<IDamageListener>().ToList())
         {
-            effect.OnDamageTaken(damage);
+            effect.OnDamageTaken(damage, context);
         }
     }
 
-    public void OnHealingReceived(HealingRecord healing)
+    public void OnHealingReceived(HealingRecord healing, ICombatContext context)
     {
-        foreach (var effect in effects.OfType<IHealingListener>())
+        foreach (var effect in effects.OfType<IHealingListener>().ToList())
         {
-            effect.OnHealingReceived(healing);
+            effect.OnHealingReceived(healing, context);
         }
     }
 
-    public void OnHealingGiven(HealingRecord healing)
+    public void OnHealingGiven(HealingRecord healing, ICombatContext context)
     {
-        foreach (var effect in effects.OfType<IHealingGivenListener>())
+        foreach (var effect in effects.OfType<IHealingGivenListener>().ToList())
         {
-            effect.OnHealingGiven(healing);
+            effect.OnHealingGiven(healing, context);
         }
     }
 
@@ -179,7 +193,7 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
     /// <summary>
     /// Runs on turn start, ticks down durations, and removes expired effects. This should be called by the scene or some other external system that manages turns.
     /// </summary>
-    public void Tick()
+    public void Tick(ICombatContext context)
     {
         foreach(var effect in effects.ToList())
         {
@@ -189,20 +203,20 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
 
             if (effect.IsExpired)
             {
-                Remove(effect);
+                Remove(effect, context);
             }
             else
             {
-                effect.OnTurnStart();
+                effect.OnTurnStart(context);
             }
         }
     }
 
-    public void TickEnd(Action<string> report = null)
+    public void TickEnd(ICombatContext context, Action<string> report = null)
     {
         foreach (var effect in effects.ToList())
         {
-            effect.OnTurnEnd();
+            effect.OnTurnEnd(context);
 
             // only count down live timed effects. One already at 0 (a broken barrier, a finished building) would hit -1,
             // which means permanent. Permanent ones stay negative either way.

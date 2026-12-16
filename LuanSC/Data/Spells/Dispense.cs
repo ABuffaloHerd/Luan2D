@@ -53,7 +53,7 @@ public class Dispense : CastableSpell
         // copy first, healing listeners shouldn't be able to trip up the loop
         foreach (GameObject player in Recipients(caster, context).ToList())
         {
-            int healed = player.GetComponent<HPComponent>().Heal(new HealingRecord { Healer = caster, Target = player, Amount = HpAmount });
+            int healed = player.GetComponent<HPComponent>().Heal(new HealingRecord { Healer = caster, Target = player, Amount = HpAmount }, context);
             if (healed > 0)
             {
                 context.PlayAnimation(AnimationRegistry.HealFlash(player.Position));

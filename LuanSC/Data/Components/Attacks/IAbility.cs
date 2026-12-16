@@ -12,6 +12,7 @@ public interface IAbility
     string Description { get; }
     int Damage { get; } 
     DamageType Type { get; }
+    Element Element => Element.None; // on top of Type, e.g. a PHYSICAL Fire sword. See Element.
     bool CanUse(GameObject owner) => true; // checks for resources and bonus conditions
 
     /// <summary>

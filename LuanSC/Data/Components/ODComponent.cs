@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components
 {
@@ -41,7 +42,7 @@ namespace LuanSC.Data.Components
             return true;
         }
 
-        public void OnDamageTaken(DamageRecord damage)
+        public void OnDamageTaken(DamageRecord damage, ICombatContext context)
         {
             int gain = (int)(damage.Amount * GameSettings.OD_CHARGE_RATE);
             if (gain <= 0) return;

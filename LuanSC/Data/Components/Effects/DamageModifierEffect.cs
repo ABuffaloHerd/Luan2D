@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LuanSC.Data.Combat;
+using LuanSC.Data.Components.AI;
 
 namespace LuanSC.Data.Components.Effects;
 
@@ -27,18 +28,18 @@ public abstract class DamageModifierEffect : IEffect
         Owner = owner;
     }
 
-    public void OnApply()
+    public void OnApply(ICombatContext context)
     {
         GameEvents.Publish(new CombatEvent.GenericMessage($"{Owner.Name} gains {Name}."));
     }
 
-    public void OnRemove()
+    public void OnRemove(ICombatContext context)
     {
         GameEvents.Publish(new CombatEvent.EffectExpired(Owner, Name));
     }
 
-    public void OnTurnStart() { }
-    public void OnTurnEnd() { }
+    public void OnTurnStart(ICombatContext context) { }
+    public void OnTurnEnd(ICombatContext context) { }
 
     public virtual DamageRecord OnOutgoingDamage(DamageRecord damage) => damage;
     public virtual DamageRecord OnIncomingDamage(DamageRecord damage) => damage;

@@ -15,6 +15,7 @@ namespace LuanSC.Data
         None = 0,
         Fire = 1 << 0,
         Electric = 1 << 1,
+        Water = 1 << 2,
         // add more here, keep them powers of two
     }
 
