@@ -86,6 +86,7 @@ public class RangedAttack : IAbility
             Source = Name
         };
 
+        pain = pain.WithWeapon(this); // the weapon's spread and crit chance, rolled in TakeDamage
         int dealt = healthy.TakeDamage(pain, context);
 
         GameEvents.Publish(new CombatEvent.DamageDealt(owner, target, dealt, Type, pain.Element));

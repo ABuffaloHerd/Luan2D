@@ -70,6 +70,7 @@ public class ShotgunAttack : IAbility
                 Source = Name
             };
 
+            pain = pain.WithWeapon(this); // the weapon's spread and crit chance, rolled in TakeDamage
             int dealt = healthy.TakeDamage(pain, context);
             hitAnything = true;
 

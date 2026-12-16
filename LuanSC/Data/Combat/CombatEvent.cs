@@ -22,6 +22,11 @@ namespace LuanSC.Data.Combat
         /// <param name="Percent">The trait, positive is a weakness, negative a resistance.</param>
         /// <param name="Change">How much it added (positive) or took off (negative).</param>
         public sealed record ElementTrait(GameObject Target, Element Element, int Percent, int Change) : CombatEvent;
+        /// <summary>
+        /// A hit crit. Published by DamageDice before DEF/RES, so it comes before the DamageDealt of the same hit.
+        /// </summary>
+        /// <param name="Multiplier">What the damage was multiplied by.</param>
+        public sealed record CriticalHit(GameObject Attacker, GameObject Target, float Multiplier) : CombatEvent;
         public sealed record HealingDealt(GameObject Healer, GameObject Target, int Amount) : CombatEvent;
         public sealed record EffectApplied(GameObject Target, string EffectName) : CombatEvent;
         public sealed record EffectExpired(GameObject Target, string EffectName) : CombatEvent;

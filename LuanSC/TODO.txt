@@ -23,4 +23,12 @@ music switch at loop end (backburner) - on command, the current track plays to i
         FADE: old stops at LoopEnd and new fades in (easy), or old plays into its tail after LoopEnd while new fades in (true crossfade, ~50 more lines)
         FADE: new song from its start with the intro, or from its LoopStart? could be a parameter
         asked during the intro: wait for the first LoopEnd (probably yes)
-    Scene.Music still wins after a push/pop, make Music depend on state if a scene switches songs
+    Scene.Music still wins after a push/pop, make Music depend on state if a scene switches songsdamage variance (branch damage-variance, pushed, not merged)
+    in-game test: spread, crits, lucky charm in item test level, crit feed line, crit death messages
+    typo in critDeathMessages: "Random crits and fair and balanced" -> "are"?
+    target-aware crit chance: abilities/spells set CritChanceModifier from the target after WithWeapon (e.g. more crit vs Wet). Hook exists, nothing uses it
+    per-weapon values: every weapon uses 1.0x crit chance and 10% spread, none tuned in WeaponRegistry
+    spells: CastableSpell has no crit modifier or spread setting, always 1.0x / 10%
+    "Focus" id can only set crit chance, EffectDefinition has one Value so no crit damage from level files
+    "crit made the kill": Critical only says the last hit crit. Record the pre-crit amount, check if it would have killed (~5 lines)
+    notes: hits under 5 never move at 10% spread (Stick, Hands). Crit kills only pick from critDeathMessages

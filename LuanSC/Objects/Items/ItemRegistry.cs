@@ -86,4 +86,16 @@ public static class ItemRegistry
             Manufacturer = "Found lying by the side of the road"
         };
     }
+
+    // passive, each one held adds its own Focus
+    [Register]
+    public static Item LuckyCharm(float chance = 0.2f, float damage = 1f)
+    {
+        return new Item("Lucky Charm", $"+{chance * 100:0.##}% crit chance and +{damage * 100:0.##}% crit damage while held.", (char)5)
+        {
+            Colour = Color.LimeGreen,
+            Held = () => new FocusEffect(-1, chance, damage),
+            Manufacturer = "Found lying by the side of the road"
+        };
+    }
 }

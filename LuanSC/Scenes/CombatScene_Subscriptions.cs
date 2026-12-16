@@ -48,7 +48,10 @@ public partial class CombatScene
                 fightFeed.AddLine($"{trait.Target?.Name}'s {trait.Element} {label}: {change} damage.");
                 break;
             }
-            case CombatEvent.HealingDealt healingRecord:    
+            case CombatEvent.CriticalHit crit:
+                fightFeed.AddLine($"Critical hit! {crit.Attacker.Name} hits {crit.Target.Name} for {crit.Multiplier * 100:0.##}% damage.", Color.Yellow);
+                break;
+            case CombatEvent.HealingDealt healingRecord:
                 fightFeed.AddLine($"{healingRecord.Healer.Name} healed {healingRecord.Target.Name} for {healingRecord.Amount} HP.", Color.Green);
                 break;
             case CombatEvent.GenericMessage genericMessage:
@@ -88,7 +91,27 @@ public partial class CombatScene
         "{target} is no longer among us.",
         "{target} was not the imposter.",
         "The funeral wake for {target} is next week, {killer} is invited.",
-        "Call an ambulance! But not for {killer}."
+        "Call an ambulance! But not for {killer}.",
+        "{target} was iced by {killer}.",
+        "{target} got murked.",
+        "{target} had their home remodeled.",
+        "Good shot, {killer}.",
+        "{killer} got the best of {target}.",
+        "Nice move by {killer}. This match is just about over.",
+        "Here lies {target}.",
+    ];
+
+    /// <summary>
+    /// Same as deathMessages, but used when the killing blow was a critical hit.
+    /// </summary>
+    private static readonly string[] critDeathMessages =
+    [
+        "Random crits and fair and balanced.",
+        "An Unplanned Perilous Strike! {target} was obliterated by {killer}'s {source}.",
+        "Holy shit!",
+        "Excellent!",
+        "{target} experienced Rapid Unplanned Disassembly.",
+        "CRITICAL SHIT!!",
     ];
 
     private static string DeathMessage(CombatEvent.EntityDied died)
@@ -99,7 +122,10 @@ public partial class CombatScene
         string killer = blow?.Attacker?.Name ?? blow?.Source ?? "something";
         string source = blow?.Source ?? "something";
 
-        return deathMessages[Random.Shared.Next(deathMessages.Length)]
+        // crit kills get their own lines
+        string[] messages = blow?.Critical == true ? critDeathMessages : deathMessages;
+
+        return messages[Random.Shared.Next(messages.Length)]
             .Replace("{target}", died.Target.Name)
             .Replace("{killer}", killer)
             .Replace("{source}", source);

@@ -79,6 +79,16 @@ public class EffectComponent : IComponent, IDamageDealtListener, IDamageListener
     public int BonusRES => Effects.OfType<IStatModifier>().Sum(m => m.RES);
 
     /// <summary>
+    /// Crit chance (0 to 1) added by active crit modifiers, e.g. Focus.
+    /// </summary>
+    public float BonusCritChance => Effects.OfType<ICritModifier>().Sum(m => m.CritChance);
+
+    /// <summary>
+    /// Added to the crit multiplier by active crit modifiers.
+    /// </summary>
+    public float BonusCritDamage => Effects.OfType<ICritModifier>().Sum(m => m.CritDamage);
+
+    /// <summary>
     /// Extra actions of this type per turn from active action modifiers.
     /// </summary>
     public int BonusActions(ActionType type) => Effects.OfType<IActionModifier>().Sum(m => m.Bonus(type));
