@@ -96,7 +96,20 @@ namespace LuanSC.Objects.Weapons
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
 
-            c.Description = "While Boom! Supplies.Inc specializes in explosives, they are not averse to other weapons.";
+            c.Description = "While Boom! Supplies.Inc specializes in explosives, they are not averse to other weapons. Check out this sick crossbow!";
+            c.Manufacturer = "Boom! Supplies.Inc";
+            return c;
+        }
+
+        [Register]
+        public static Weapon CompoundCrossbow()
+        {
+            Pattern p = new();
+            p.Mark(0, -4).Mark(0, -2).Mark(0, -3).Mark(0, -4).Mark(0, -5).Mark(0, -6);
+            Weapon c = new Weapon("Compound Crossbow", 30, p);
+            c.Abilities.Add(new RangedAttack(c.Damage));
+            c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+            c.Description = "The Boom! Supplies.Inc R&D Division have figured out a system of pulleys and springs that makes the crossbow more powerful, resulting in greater range and damage.";
             c.Manufacturer = "Boom! Supplies.Inc";
             return c;
         }
@@ -136,6 +149,7 @@ namespace LuanSC.Objects.Weapons
             Weapon f = new Weapon("Hydraulic Fists", 25, p);
             f.Abilities.Add(new BasicAttack(f.Damage));
 
+            f.Description = "Repurposed industrial equipment works wonders against fleshy meat bags.";
             f.Manufacturer = "Luna";
             return f;
         }
@@ -174,7 +188,7 @@ namespace LuanSC.Objects.Weapons
             Weapon m = new Weapon("Mana Lens", 20, p);
             m.Abilities.Add(new MagicAttack(m.Damage));
 
-            m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens is perfect for beginners.";
+            m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens helps focus magic energy and is perfect for beginners.";
             m.Manufacturer = "Institution of Magical Research";
             return m;
         }

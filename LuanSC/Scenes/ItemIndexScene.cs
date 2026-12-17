@@ -24,7 +24,7 @@ namespace LuanSC.Scenes;
 /// </summary>
 public class ItemIndexScene : Scene
 {
-    public override string Music => "fffdsfdf.ogg";
+    public override string Music => "fffdsfdf_vorbis";
 
     /// <summary>
     /// Left half, the tabs with a list in each.
@@ -260,16 +260,20 @@ public class ItemIndexScene : Scene
         int minY = all.Min(p => p.Y), maxY = all.Max(p => p.Y);
         int width = maxX - minX + 1, height = maxY - minY + 1;
 
-        // the indent and the box's two sides
-        if (width + 4 > text.Width || height > MAX_GRID_HEIGHT)
+        // the indent, the box's two sides and a blank cell of padding inside each side
+        if (width + 6 > text.Width || height > MAX_GRID_HEIGHT)
             return text.Add($"  Too big to draw: {hit.Count} cells, {width} x {height}.", Color.DarkGray, y);
 
-        string edge = new(BOX_HORIZONTAL, width);
+        // one blank cell of padding between the box and the grid on every side
+        string edge = new(BOX_HORIZONTAL, width + 2);
+        ColoredString padding = text.Piece($"  {BOX_VERTICAL}{new string(' ', width + 2)}{BOX_VERTICAL}", Color.Gray);
+
         y = text.AddLine(text.Piece($"  {BOX_TOP_LEFT}{edge}{BOX_TOP_RIGHT}", Color.Gray), y);
+        y = text.AddLine(padding, y);
 
         for (int row = minY; row <= maxY; row++)
         {
-            ColoredString line = text.Piece($"  {BOX_VERTICAL}", Color.Gray);
+            ColoredString line = text.Piece($"  {BOX_VERTICAL} ", Color.Gray);
             for (int col = minX; col <= maxX; col++)
             {
                 Point cell = (col, row);
@@ -278,10 +282,11 @@ public class ItemIndexScene : Scene
                       : cell == target ? text.Piece("+", Color.Cyan)
                       : text.Piece($"{(char)0x00}", Color.DarkGray);
             }
-            line += text.Piece($"{BOX_VERTICAL}", Color.Gray);
+            line += text.Piece($" {BOX_VERTICAL}", Color.Gray);
             y = text.AddLine(line, y);
         }
 
+        y = text.AddLine(padding, y);
         return text.AddLine(text.Piece($"  {BOX_BOTTOM_LEFT}{edge}{BOX_BOTTOM_RIGHT}", Color.Gray), y);
     }
 
