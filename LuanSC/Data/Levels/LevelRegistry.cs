@@ -361,7 +361,7 @@ public static class LevelRegistry
 
         Width = 45,
         Height = 45,
-        Description = "A toaster is a small electric appliance that uses radiant heat to cook sliced bread into toast. Keep away from water.",
+        Description = "Not suitable for children under 5. Do not expose to water.",
     };
 
     [Battle("Condition Test", BattleCategory.TEST, Order = 1)]
