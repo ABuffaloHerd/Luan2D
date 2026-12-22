@@ -105,7 +105,7 @@ public class ItemIndexScene : Scene
     {
         Panel panel = new(width, height);
 
-        ListBox list = new(width, height - 1) { Position = new(0, 0) }; // one row shorter than the panel
+        ListBox list = new(width, height - 2) { Position = new(0, 0) }; 
         foreach (Entry entry in entries.OrderBy(e => e.Thing switch { Item i => i.Name, _ => e.Text }))
             list.Items.Add(entry);
 
