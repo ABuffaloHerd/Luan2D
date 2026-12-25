@@ -10,8 +10,7 @@ modular combat settings - read from file?
 character loadouts - premade and custom
 save / load character loadouts
 story full stop - claude ignore
-audio system - music and sfx
-music room scene
+sfx - add sounds to the game
 music switch at loop end (backburner) - on command, the current track plays to its LoopEnd, then changes song
     modes: JUMP_TO_LOOP cuts with no gap to the new song's LoopStart, FADE fades into the new song
     API idea: MusicPlayer.PlayAtLoopEnd(id, MusicSwitch mode, layers), CancelQueued(). A normal Play switches now and cancels it
@@ -23,9 +22,8 @@ music switch at loop end (backburner) - on command, the current track plays to i
         FADE: old stops at LoopEnd and new fades in (easy), or old plays into its tail after LoopEnd while new fades in (true crossfade, ~50 more lines)
         FADE: new song from its start with the intro, or from its LoopStart? could be a parameter
         asked during the intro: wait for the first LoopEnd (probably yes)
-    Scene.Music still wins after a push/pop, make Music depend on state if a scene switches songsdamage variance (branch damage-variance, pushed, not merged)
-    in-game test: spread, crits, lucky charm in item test level, crit feed line, crit death messages
-    typo in critDeathMessages: "Random crits and fair and balanced" -> "are"?
+    Scene.Music still wins after a push/pop, make Music depend on state if a scene switches songs
+damage variance (merged, follow-ups)
     target-aware crit chance: abilities/spells set CritChanceModifier from the target after WithWeapon (e.g. more crit vs Wet). Hook exists, nothing uses it
     per-weapon values: every weapon uses 1.0x crit chance and 10% spread, none tuned in WeaponRegistry
     spells: CastableSpell has no crit modifier or spread setting, always 1.0x / 10%
