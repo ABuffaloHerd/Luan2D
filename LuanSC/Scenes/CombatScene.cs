@@ -36,7 +36,7 @@ namespace LuanSC.Scenes
         // Controls
         private ControlsConsole controls;
         private HUD hud;
-        private ControlsConsole bossBar;
+        private BossBar bossBar;
 
         private CombatSettings settings;
         private FightFeed fightFeed;
@@ -129,13 +129,8 @@ namespace LuanSC.Scenes
             //Children.Add(controls);
 
             // setup bossbar console
-            bossBar = new(GameSettings.ARENA_VIEW_SIZE + 2, 2);
+            bossBar = new(GameSettings.ARENA_VIEW_SIZE + 2);
             bossBar.Position = new(0, 0);
-            Label lb = new("TargetDummy")
-            {
-                Position = new(1, 0)
-            };
-            bossBar.Controls.Add(lb);
 
             Children.Add(bossBar);
 
@@ -194,6 +189,9 @@ namespace LuanSC.Scenes
             if (!IsPaused) UpdateFightEnd(delta);
 
             base.Update(delta);
+
+            // before the return below, it has to update even if nobody has a turn
+            UpdateBossBar();
 
             if (currentControlledGameObject is null) return;
 

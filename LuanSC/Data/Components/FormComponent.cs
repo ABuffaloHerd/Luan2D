@@ -21,7 +21,7 @@ public class FormComponent : IComponent
     public GameObject Owner { get; private set; }
 
     // who you are and who's driving, not what body you're in
-    private static readonly Type[] kept = [typeof(TeamComponent), typeof(ControllableComponent), typeof(AIComponent)];
+    private static readonly Type[] kept = [typeof(TeamComponent), typeof(ControllableComponent), typeof(AIComponent), typeof(BossComponent)];
 
     private readonly List<IComponent> stashed = new();
     private string originalName;
@@ -30,7 +30,7 @@ public class FormComponent : IComponent
 
     /// <summary>
     /// Puts obj into a new form. Effects are cleared first, they don't come along or come back.
-    /// Everything except team and control is swapped for the kit.
+    /// Everything except team, control and boss status is swapped for the kit.
     /// </summary>
     /// <param name="unitType">What the form counts as, e.g. MECHANICAL for a mech. Null keeps the owner's own.</param>
     public static void Enter(GameObject obj, string name, int glyph, IEnumerable<IComponent> kit, ICombatContext context, UnitType? unitType = null)
