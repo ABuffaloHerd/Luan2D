@@ -57,6 +57,16 @@ namespace LuanSC.Data.Audio
                 Title = "FFFDSFDF",
                 Description = "",
             },
+            ["throne"] = new(LoopStart: 0, LoopEnd: 0, "wv f348_vorbis.ogg")
+            {
+                Title = "Before The Throne",
+                Description = "This was inspired by the greatest rhythm game tunes of all time. A fitting final boss theme I reckon.",
+            },
+            ["prelude"] = new(LoopStart: 0, LoopEnd: 0, "asd4_vorbis.ogg")
+            {
+                Title = "Prelude",
+                Description = "He's not the first one to have done it but I like how ZUN puts the final boss theme in the stage 6 music. It's good for building tension. Whether it will work in this game? I have no idea.",
+            },
         };
 
         /// <summary>
