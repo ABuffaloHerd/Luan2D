@@ -49,7 +49,7 @@ public partial class CombatScene
                 break;
             }
             case CombatEvent.CriticalHit crit:
-                fightFeed.AddLine($"Critical hit! {crit.Attacker.Name} hits {crit.Target.Name} for {crit.Multiplier * 100:0.##}% damage.", Color.Yellow);
+                fightFeed.AddLine($"Critical hit!", Color.Yellow);
                 break;
             case CombatEvent.HealingDealt healingRecord:
                 fightFeed.AddLine($"{healingRecord.Healer.Name} healed {healingRecord.Target.Name} for {healingRecord.Amount} HP.", Color.Green);
@@ -106,10 +106,11 @@ public partial class CombatScene
     /// </summary>
     private static readonly string[] critDeathMessages =
     [
-        "Random crits and fair and balanced.",
-        "An Unplanned Perilous Strike! {target} was obliterated by {killer}'s {source}.",
+        "Random crits are fair and balanced.",
+        "Unplanned Perilous Strike! {target} was obliterated by {killer}'s {source}.",
         "Holy shit!",
         "Excellent!",
+        "Impressive!",
         "{target} experienced Rapid Unplanned Disassembly.",
         "CRITICAL SHIT!!",
     ];

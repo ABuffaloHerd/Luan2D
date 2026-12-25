@@ -82,6 +82,8 @@ namespace LuanSC.Objects.Weapons
             Weapon r = new Weapon("Rocket Launcher", 30, p);
             r.Abilities.Add(new ExplosionAttack(r.Damage, radius: 2, core: 0, edgePercent: 25)); // 30, 19, 8
             r.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a rocket per shot, Reload to refill
+            r.Description = "The RPG-7 is a portable, reusable, unguided, shoulder-launched anti-tank rocket launcher.";
+            r.Manufacturer = "Bazalt (Found in the aftermath of a war on terror)";
             return r;
         }
 
@@ -93,6 +95,22 @@ namespace LuanSC.Objects.Weapons
             Weapon c = new Weapon("Crossbow", 10, p);
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+
+            c.Description = "While Boom! Supplies.Inc specializes in explosives, they are not averse to other weapons. Check out this sick crossbow!";
+            c.Manufacturer = "Boom! Supplies.Inc";
+            return c;
+        }
+
+        [Register]
+        public static Weapon CompoundCrossbow()
+        {
+            Pattern p = new();
+            p.Mark(0, -4).Mark(0, -2).Mark(0, -3).Mark(0, -4).Mark(0, -5).Mark(0, -6);
+            Weapon c = new Weapon("Compound Crossbow", 30, p);
+            c.Abilities.Add(new RangedAttack(c.Damage));
+            c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+            c.Description = "The Boom! Supplies.Inc R&D Division have figured out a system of pulleys and springs that makes the crossbow more powerful, resulting in greater range and damage.";
+            c.Manufacturer = "Boom! Supplies.Inc";
             return c;
         }
 
@@ -131,6 +149,7 @@ namespace LuanSC.Objects.Weapons
             Weapon f = new Weapon("Hydraulic Fists", 25, p);
             f.Abilities.Add(new BasicAttack(f.Damage));
 
+            f.Description = "Repurposed industrial equipment works wonders against fleshy meat bags.";
             f.Manufacturer = "Luna";
             return f;
         }
@@ -144,7 +163,7 @@ namespace LuanSC.Objects.Weapons
             // TODO: same as Stick, p is never passed in
             Weapon h = new Weapon("The Hands", 1);
             h.Abilities.Add(new BasicAttack(h.Damage));
-            h.Description = "Give em the hands";
+            h.Description = "Give em the hands!";
             return h;
         }
 
@@ -169,7 +188,7 @@ namespace LuanSC.Objects.Weapons
             Weapon m = new Weapon("Mana Lens", 20, p);
             m.Abilities.Add(new MagicAttack(m.Damage));
 
-            m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens is perfect for beginners.";
+            m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens helps focus magic energy and is perfect for beginners.";
             m.Manufacturer = "Institution of Magical Research";
             return m;
         }
@@ -186,6 +205,9 @@ namespace LuanSC.Objects.Weapons
                 Element = Element.Water,
                 EffectRadius = 2
             };
+
+            w.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level staff is perfect for the budding elemental mage.";
+            w.Manufacturer = "Institution of Magical Research";
 
             w.Abilities.Add(water);
             return w;

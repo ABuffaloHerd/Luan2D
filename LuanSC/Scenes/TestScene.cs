@@ -49,12 +49,6 @@ namespace LuanSC.Scenes
 
         public override bool ProcessKeyboard(Keyboard keyboard)
         {
-            if (keyboard.IsKeyPressed(Keys.Escape))
-            {
-                manager.PopScene();
-                return true;
-            }
-
             if (keyboard.IsKeyPressed(Keys.A))
             {
                 surface.Print(0, 5, "You pressed the A key!");

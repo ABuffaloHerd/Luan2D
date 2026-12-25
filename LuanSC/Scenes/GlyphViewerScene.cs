@@ -132,16 +132,6 @@ internal class GlyphViewerScene : Scene
         selectedGlyph = (char)(index.Y * glyphDisplay.Width + index.X);
     }
 
-    public override bool ProcessKeyboard(Keyboard keyboard)
-    {
-        if (keyboard.IsKeyPressed(Keys.Escape))
-        {
-            GameRoot.sceneManger.PopScene();
-            return true;
-        }
-        return base.ProcessKeyboard(keyboard);
-    }
-
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);

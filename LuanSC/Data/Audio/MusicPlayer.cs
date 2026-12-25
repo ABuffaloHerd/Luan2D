@@ -51,6 +51,7 @@ namespace LuanSC.Data.Audio
         private static string current;  // ID of the track that's loaded, null is silence
         private static string wanted;   // ID of the track that should be playing
         private static int wantedLayers = 1;
+        private static readonly Dictionary<int, bool> wantedSwitches = new(); // layers set one by one with SetLayer, on top of wantedLayers
         private static bool wantedFadeIn;
         private static float switchGain = 1f;
         private static float riseSeconds = SWITCH_FADE_SECONDS; // how long switchGain takes to go from 0 to 1
@@ -84,6 +85,7 @@ namespace LuanSC.Data.Audio
 
             wanted = id;
             wantedLayers = activeLayers;
+            wantedSwitches.Clear();
             wantedFadeIn = fadeIn;
 
             if (IsCurrent(id)) SetLayers(activeLayers);
@@ -103,16 +105,23 @@ namespace LuanSC.Data.Audio
         public static void SetLayers(int activeLayers)
         {
             wantedLayers = activeLayers;
+            wantedSwitches.Clear();
 
             for (int i = 0; i < layers.Count; i++)
                 layers[i].Target = i < activeLayers ? 1f : 0f;
         }
 
         /// <summary>
-        /// Turns one layer of the playing track on or off, with a fade. The first layer is 0.
+        /// Turns one layer of the track on or off, with a fade. The first layer is 0.
+        /// If the track is still waiting for the old one to fade out, it starts with the layer set this way.
+        /// Play and SetLayers forget it.
         /// </summary>
         public static void SetLayer(int index, bool on)
         {
+            wantedSwitches[index] = on;
+
+            // the loaded layers belong to the old track until the switch is done, Open sets the new ones
+            if (!IsCurrent(wanted)) return;
             if (index < 0 || index >= layers.Count) return;
 
             layers[index].Target = on ? 1f : 0f;
@@ -199,7 +208,10 @@ namespace LuanSC.Data.Audio
 
                 // no fade at the start, the track comes in with its layers already set
                 for (int i = 0; i < layers.Count; i++)
-                    layers[i].Gain = layers[i].Target = i < activeLayers ? 1f : 0f;
+                {
+                    bool on = wantedSwitches.TryGetValue(i, out bool set) ? set : i < activeLayers;
+                    layers[i].Gain = layers[i].Target = on ? 1f : 0f;
+                }
 
                 output = new DynamicSoundEffectInstance(sampleRate, AudioChannels.Stereo);
                 output.Volume = volume * switchGain;

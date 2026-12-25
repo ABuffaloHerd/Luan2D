@@ -78,11 +78,33 @@ namespace LuanSC.Scenes
                 GameRoot.sceneManger.PushScene(manager => new GlyphViewerScene(manager), new WipeTransition());
             };
 
+            Button b6 = new(20, 1)
+            {
+                Text = "The Index",
+                Position = new(controls.Width / 2 - 10, 15)
+            };
+            b6.Click += (s, e) =>
+            {
+                GameRoot.sceneManger.PushScene(manager => new ItemIndexScene(manager), new WipeTransition());
+            };
+
+            Button b7 = new(20, 1)
+            {
+                Text = "Music Room",
+                Position = new(controls.Width / 2 - 10, 17)
+            };
+            b7.Click += (s, e) =>
+            {
+                GameRoot.sceneManger.PushScene(manager => new MusicRoomScene(manager), new WipeTransition());
+            };
+
             controls.Controls.Add(b);
             controls.Controls.Add(b2);
             controls.Controls.Add(b3);
             controls.Controls.Add(b4);
             controls.Controls.Add(b5);
+            controls.Controls.Add(b6);
+            controls.Controls.Add(b7);
 
             surface.Children.Add(controls);
 
