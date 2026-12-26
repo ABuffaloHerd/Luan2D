@@ -16,6 +16,9 @@ namespace LuanSC.Data.Spells;
 ///     new SummonSpell(...) { CastMessage = "{caster} rips open a portal and a {summon} crawls out." }
 ///   {caster} and {spell} get filled in, summons also get {summon}. Leave it out for the default,
 ///   "{caster} casts {spell}!" or "{caster} summoned {summon}." See TitanAplu.
+///
+/// CLASSES:
+///   Set UsableBy in the initialiser to limit who can have it, e.g. UsableBy = UnitClass.CLERIC. Leave it out for everyone.
 /// </summary>
 public static class SpellRegistry
 {

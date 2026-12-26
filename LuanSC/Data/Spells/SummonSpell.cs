@@ -21,6 +21,7 @@ public class SummonSpell : ISpell
     public int Range { get; init; } = 1;
     public Pattern Area { get; init; } = new Pattern().Mark(0, 0); // summons take one cell
     public string CastMessage { get; init; }
+    public UnitClass UsableBy { get; init; } = UnitClass.NONE;
 
     public Func<GameObject, SummonedGameObject> Create { get; }
 

@@ -20,6 +20,11 @@ namespace LuanSC.Objects
         public UnitType UnitType { get; set; } = UnitType.UNKNOWN;
 
         /// <summary>
+        /// The class it plays as, which decides the weapons and spells it can have. NONE has no restrictions. See UnitClassRules.
+        /// </summary>
+        public UnitClass UnitClass { get; set; } = UnitClass.NONE;
+
+        /// <summary>
         /// Copy of the glyph this object was created with. Effects like Blink overwrite the live appearance, so read colours from here.
         /// Null for animated objects.
         /// </summary>

@@ -29,6 +29,7 @@ public abstract class CastableSpell : ISpell
     public int Range { get; init; }
     public Pattern Area { get; }
     public string CastMessage { get; init; }
+    public UnitClass UsableBy { get; init; } = UnitClass.NONE;
 
     protected CastableSpell(string name, string description, ActionType type, IReadOnlyList<ResourceCost> costs, Targeting targeting, int range, Pattern area)
     {

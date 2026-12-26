@@ -1,6 +1,7 @@
 ﻿using LuanSC.Data.Components;
 using LuanSC.Data.Components.AI;
 using LuanSC.Data.Definitions;
+using LuanSC.Data.Spells;
 using LuanSC.Objects;
 using System;
 using System.Collections.Generic;
@@ -107,6 +108,7 @@ namespace LuanSC.Data.Levels
 
             obj.Position = unit.Position;
             if (unit.UnitType != UnitType.UNKNOWN) obj.UnitType = unit.UnitType; // walls tag themselves
+            obj.UnitClass = unit.UnitClass;
             if (unit.Name is not null) obj.Name = unit.Name;
             if (unit.Boss is BossDefinition boss) obj.AddComponent(new BossComponent(boss.Bars, boss.Title));
 
@@ -137,10 +139,17 @@ namespace LuanSC.Data.Levels
                 actions?.Configure(type, max);
 
             if (unit.Weapon is not null && obj.GetComponent<WeaponComponent>() is WeaponComponent weapon)
+            {
                 weapon.Weapon = IdDictionary.Weapon(unit.Weapon);
+                CheckClass(unit, weapon.Weapon.Name, weapon.Weapon.UsableBy);
+            }
 
-            if (unit.Spells.Count > 0)
-                obj.AddComponent(new SpellbookComponent(unit.Spells.Select(IdDictionary.Spell).ToArray()));
+            ISpell[] spells = unit.Spells.Select(IdDictionary.Spell).ToArray();
+            foreach (ISpell spell in spells)
+                CheckClass(unit, spell.Name, spell.UsableBy);
+
+            if (spells.Length > 0)
+                obj.AddComponent(new SpellbookComponent(spells));
 
             if (unit.Items.Count > 0)
             {
@@ -157,6 +166,13 @@ namespace LuanSC.Data.Levels
             }
 
             return obj;
+        }
+
+        // a mistake in the level, same as an unknown ID
+        private static void CheckClass(UnitDefinition unit, string thing, UnitClass usableBy)
+        {
+            if (!unit.UnitClass.CanUse(usableBy))
+                throw new ArgumentException($"{unit.Name} ({unit.UnitClass}) can't use {thing}, it's for {usableBy}.");
         }
 
         private static void ApplyResource(GameObject obj, ResourceDefinition spec)

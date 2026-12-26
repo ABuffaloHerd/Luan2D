@@ -28,6 +28,11 @@ public interface ISpell
     ActionType Type { get; }
     IReadOnlyList<ResourceCost> Costs { get; }
 
+    /// <summary>
+    /// The classes that can have it in their spellbook. NONE is everyone. See UnitClassRules.
+    /// </summary>
+    UnitClass UsableBy => UnitClass.NONE;
+
     Targeting Targeting { get; }
 
     /// <summary>

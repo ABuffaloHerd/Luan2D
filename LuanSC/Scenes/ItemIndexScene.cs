@@ -164,6 +164,7 @@ public class ItemIndexScene : Scene
         y = text.Add($"Manufacturer: {weapon.Manufacturer}", Color.Gray, y) + 1;
         y = Description(weapon.Description, y);
 
+        y = Stat("Class", Classes(weapon.UsableBy), y);
         y = Stat("Damage", $"{weapon.Damage}", y);
         y = Stat("Spread", $"+/-{weapon.Spread ?? DamageDice.DefaultSpread}%", y);
         y = Stat("Crit chance", $"{DamageDice.BaseCritChance * weapon.CritChanceModifier * 100:0.##}%", y);
@@ -192,6 +193,7 @@ public class ItemIndexScene : Scene
             y = text.Add(spell.Name, Color.Yellow, y) + 1;
             y = Description(spell.Description, y);
             y = Stat("Type", spell.Type.ToString(), y);
+            y = Stat("Class", Classes(spell.UsableBy), y);
         }
 
         y = Stat("Cost", spell.Costs.Count > 0 ? Costs(spell.Costs) : "Free", y);
@@ -300,6 +302,10 @@ public class ItemIndexScene : Scene
     // "PHYSICAL", or "MAGIC Fire/Electric", same as the fight feed
     private static string Kind(DamageType type, Element element)
         => element == Element.None ? $"{type}" : $"{type} {element.ToString().Replace(", ", "/")}";
+
+    // "RANGER/ENGINEER"
+    private static string Classes(UnitClass usableBy)
+        => usableBy == UnitClass.NONE ? "Any" : usableBy.ToString().Replace(", ", "/");
 
     private static string Costs(IEnumerable<ResourceCost> costs)
         => string.Join(", ", costs.Select(c => $"{c.Amount} {c.Type}"));

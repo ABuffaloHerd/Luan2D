@@ -19,6 +19,11 @@ namespace LuanSC.Objects.Weapons
         public int Damage { get; set; }
 
         /// <summary>
+        /// The classes that can use it, e.g. UnitClass.RANGER | UnitClass.ENGINEER. NONE is everyone. See UnitClassRules.
+        /// </summary>
+        public UnitClass UsableBy { get; set; } = UnitClass.NONE;
+
+        /// <summary>
         /// Multiplies the global crit chance (DamageDice.BaseCritChance) for this weapon's abilities. 1 is no change.
         /// </summary>
         public float CritChanceModifier { get; set; } = 1f;

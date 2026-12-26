@@ -27,6 +27,12 @@ public sealed record UnitDefinition
     /// Human, undead and so on. Flags, e.g. UnitType.HUMAN | UnitType.UNDEAD.
     /// </summary>
     public UnitType UnitType { get; init; } = UnitType.UNKNOWN;
+
+    /// <summary>
+    /// Guard, mage and so on. Flags too. A weapon or spell the class can't use is an error when the fight starts.
+    /// NONE can use everything.
+    /// </summary>
+    public UnitClass UnitClass { get; init; } = UnitClass.NONE;
     public string Name { get; init; }
     public char Glyph { get; init; } = '?'; // walls ignore this
     public Color Colour { get; init; } = Color.White;
