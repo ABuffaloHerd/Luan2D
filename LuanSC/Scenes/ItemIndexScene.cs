@@ -170,6 +170,8 @@ public class ItemIndexScene : Scene
         y = Stat("Crit chance", $"{DamageDice.BaseCritChance * weapon.CritChanceModifier * 100:0.##}%", y);
         if (weapon.Costs.Count > 0)
             y = Stat("Cost per attack", Costs(weapon.Costs), y);
+        if (weapon.ClipSize is int clip)
+            y = Stat("Clip", $"{clip}", y);
         y++;
 
         y = text.Add(weapon.Abilities.Count == 1 ? "Attack:" : $"Attacks ({weapon.Abilities.Count} hits per attack):", Color.Gray, y);

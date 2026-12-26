@@ -41,6 +41,16 @@ namespace LuanSC.Objects.Weapons
         /// Paid once per attack, e.g. one ammo. Nothing fires if any of them can't be paid.
         /// </summary>
         public List<ResourceCost> Costs { get; } = new();
+
+        /// <summary>
+        /// How much AMMO a unit that starts with this weapon holds. It also gets Reload if it doesn't have it.
+        /// A level can still change the size in the unit's Resources. Null for weapons that don't use ammo, set Costs too if it does.
+        /// </summary>
+        /// <remarks>
+        /// Only CombatSettings.BuildUnit reads this. Summons and mechs set up their own ammo, and no AI reloads yet.
+        /// </remarks>
+        public int? ClipSize { get; set; }
+
         public Weapon(string name, int damage)
         {
             Name = name;

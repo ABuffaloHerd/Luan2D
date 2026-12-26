@@ -512,8 +512,6 @@ public static class LevelRegistry
                 Speed = 90,
                 Weapon = "Gun",
                 ActionLimits = { [ActionType.ATTACK] = 1 }, // one shot per turn
-                Resources = [new(ResourceType.AMMO) { Max = 10 }], // 10 bullets
-                Spells = ["Reload"],
             },
             new UnitDefinition
             {
@@ -596,7 +594,7 @@ public static class LevelRegistry
                 [
                     new(ResourceType.MP) { Max = 50 },
                     new(ResourceType.SP) { Max = 75 },
-                    new(ResourceType.AMMO), // 2 shells
+                    new(ResourceType.AMMO) { Max = 2 }, // 2 bolts, one more than the crossbow normally holds
                 ],
                 Spells = ["Reload"],
                 Effects = [new("Barrier", Duration: 1)],

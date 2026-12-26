@@ -57,7 +57,8 @@ namespace LuanSC.Data.Levels
         /// </summary>
         /// <remarks>
         /// A field that needs a component the unit's Kind doesn't come with:
-        ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component)
+        ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component),
+        ///     a Weapon with a ClipSize (AMMO, and a SpellbookComponent with Reload)
         ///   - skips it, no error: Hp, Def, Res, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
         /// StartEffects only go on units that have an EffectComponent after that, so plain furniture and walls don't get them.
         /// </remarks>
@@ -131,25 +132,35 @@ namespace LuanSC.Data.Levels
             if (unit.Speed is int speed && obj.GetComponent<SpeedComponent>() is SpeedComponent speedComponent)
                 speedComponent.Speed = speed;
 
-            foreach (ResourceDefinition spec in unit.Resources)
-                ApplyResource(obj, spec);
-
             ActionComponent actions = obj.GetComponent<ActionComponent>();
             foreach ((ActionType type, int max) in unit.ActionLimits)
                 actions?.Configure(type, max);
 
+            int? clipSize = null;
             if (unit.Weapon is not null && obj.GetComponent<WeaponComponent>() is WeaponComponent weapon)
             {
                 weapon.Weapon = IdDictionary.Weapon(unit.Weapon);
                 CheckClass(unit, weapon.Weapon.Name, weapon.Weapon.UsableBy);
+                clipSize = weapon.Weapon.ClipSize;
             }
 
-            ISpell[] spells = unit.Spells.Select(IdDictionary.Spell).ToArray();
+            // the weapon's clip first, so the level's own resources can change it
+            if (clipSize is int clip)
+                ApplyResource(obj, new ResourceDefinition(ResourceType.AMMO) { Max = clip });
+
+            foreach (ResourceDefinition spec in unit.Resources)
+                ApplyResource(obj, spec);
+
+            List<ISpell> spells = unit.Spells.Select(IdDictionary.Spell).ToList();
             foreach (ISpell spell in spells)
                 CheckClass(unit, spell.Name, spell.UsableBy);
 
-            if (spells.Length > 0)
-                obj.AddComponent(new SpellbookComponent(spells));
+            // nobody gets a gun they can't reload
+            if (clipSize is not null && !spells.Any(spell => spell is Reload))
+                spells.Add(SpellRegistry.Reload());
+
+            if (spells.Count > 0)
+                obj.AddComponent(new SpellbookComponent(spells.ToArray()));
 
             if (unit.Items.Count > 0)
             {

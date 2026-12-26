@@ -51,6 +51,7 @@ namespace LuanSC.Objects.Weapons
             g.Description = "Keep your friends close and your enemies dead. The M1918 Browning Automatic Rifle (BAR) is a family of American automatic rifles and light machine guns used by the United States and numerous other countries during the 20th century.";
             g.Manufacturer = "John Moses Browning";
             g.Costs.Add(new ResourceCost(ResourceType.AMMO, 1));
+            g.ClipSize = 20;
 
             return g; // TODO: one metric fuckton of ammo, recoil?
         }
@@ -70,6 +71,7 @@ namespace LuanSC.Objects.Weapons
             Weapon s = new Weapon("Shotgun", 6, p);
             s.Abilities.Add(new ShotgunAttack(s.Damage));
             s.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a shell per shot, Reload to refill
+            s.ClipSize = 2;
             s.Description = "The Franchi SPAS-12 is a combat shotgun manufactured by Italian firearms company Franchi from 1979 to 2000.";
             s.Manufacturer = "Franchi";
             return s;
@@ -85,6 +87,7 @@ namespace LuanSC.Objects.Weapons
             Weapon r = new Weapon("Rocket Launcher", 30, p);
             r.Abilities.Add(new ExplosionAttack(r.Damage, radius: 2, core: 0, edgePercent: 25)); // 30, 19, 8
             r.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a rocket per shot, Reload to refill
+            r.ClipSize = 3;
             r.Description = "The RPG-7 is a portable, reusable, unguided, shoulder-launched anti-tank rocket launcher.";
             r.Manufacturer = "Bazalt (Found in the aftermath of a war on terror)";
             return r;
@@ -98,6 +101,7 @@ namespace LuanSC.Objects.Weapons
             Weapon c = new Weapon("Crossbow", 10, p);
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+            c.ClipSize = 1;
 
             c.Description = "While Boom! Supplies.Inc specializes in explosives, their R&D Division is also known for cutting-edge weapon technologies. This crossbow is not a prime example.";
             c.Manufacturer = "Boom! Supplies.Inc";
@@ -112,6 +116,7 @@ namespace LuanSC.Objects.Weapons
             Weapon c = new Weapon("Compound Crossbow", 30, p);
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+            c.ClipSize = 1;
             c.Description = "The Boom! Supplies.Inc R&D Division have figured out a system of pulleys and springs that makes the crossbow more powerful, resulting in greater range and damage. A fine example of the R&D Division's engineering prowess.";
             c.Manufacturer = "Boom! Supplies.Inc";
             return c;
