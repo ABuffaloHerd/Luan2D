@@ -10,6 +10,9 @@ namespace LuanSC.Data.Components.Effects;
 public class FocusEffect(int duration, float chance, float damage = 0) : DamageModifierEffect(duration), ICritModifier
 {
     public override string Name => "Focus";
+    public override string Description => Damage == 0
+        ? $"{Chance * 100:+0.#;-0.#;0}% crit chance."
+        : $"{Chance * 100:+0.#;-0.#;0}% crit chance, {Damage * 100:+0.#;-0.#;0}% crit damage.";
     public override EffectTag Tags => EffectTag.Offensive | EffectTag.Buff;
     public float Chance { get; set; } = chance;
     public float Damage { get; set; } = damage;

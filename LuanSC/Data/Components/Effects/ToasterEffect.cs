@@ -13,6 +13,7 @@ namespace LuanSC.Data.Components.Effects;
 public class ToasterEffect : IEffect, IDamageListener, IEffectAppliedListener
 {
     public string Name => "Toaster";
+    public string Description => $"Keep away from water!";
     public GameObject Owner { get; private set; }
     public Element Element => Element.Electric;
     public bool Stackable => false; // one toaster, one explosion

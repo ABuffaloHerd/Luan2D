@@ -12,6 +12,7 @@ namespace LuanSC.Data.Components.Effects;
 public class ArmourEffect(int duration, int amount) : DamageModifierEffect(duration), IStatModifier
 {
     public override string Name => "Armour";
+    public override string Description => $"{Amount:+0;-0;0} DEF against physical hits.";
     public override EffectTag Tags => EffectTag.Defensive | EffectTag.Buff;
     public int Amount { get; set; } = amount;
 

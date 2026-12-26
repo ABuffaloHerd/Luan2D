@@ -11,6 +11,7 @@ namespace LuanSC.Data.Components.Effects;
 public class PoisonEffect : IEffect
 {
     public string Name => "Poison";
+    public string Description => $"Takes {Damage} magic damage at the start of each turn.";
     public EffectTag Tags => EffectTag.DoT | EffectTag.Debuff;
     public int Duration { get; set; }
     public int Damage { get; set; }

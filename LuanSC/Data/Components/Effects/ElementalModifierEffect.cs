@@ -16,6 +16,7 @@ namespace LuanSC.Data.Components.Effects;
 public class ElementalModifierEffect(int duration, Element element, int percent) : DamageModifierEffect(duration)
 {
     public override string Name => Percent >= 0 ? $"{element} Weakness" : $"{element} Resistance";
+    public override string Description => $"Takes {Math.Abs(Percent)}% {(Percent >= 0 ? "more" : "less")} {Affects.ToString().ToLower().Replace(", ", "/")} damage.";
     public override EffectTag Tags => EffectTag.Defensive | (Percent >= 0 ? EffectTag.Debuff : EffectTag.Buff);
     public Element Affects { get; } = element;
     public int Percent { get; set; } = percent;

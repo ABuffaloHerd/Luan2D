@@ -13,6 +13,7 @@ namespace LuanSC.Data.Components.Effects;
 public class WetEffect(int duration) : IEffect
 {
     public string Name => "Wet";
+    public string Description => "Is water wet?";
     public GameObject Owner { get; private set; }
     public Element Element => Element.Water;
     public bool Stackable => false; // wet twice is just wet, a second one refreshes the duration

@@ -16,6 +16,7 @@ public class ConstructionEffect : IEffect
     public const char UNBUILT_GLYPH = (char)220; // lower half block
 
     public string Name => "Construction";
+    public string Description => $"Hit to build. {Hits} / {HitsRequired}.";
     public GameObject Owner { get; private set; }
 
     public int Duration { get; set; } = -1; // until built

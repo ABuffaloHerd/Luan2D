@@ -272,7 +272,10 @@ public partial class CombatScene
         Panel panel = new(contentWidth, contentHeight);
         BuildInfoPanel(panel, obj, contentWidth - 2);
         TabControl tabs = new(
-            [new TabItem("Info", panel)],
+            [
+                new TabItem("Info", panel),
+                BuildStatusTab("Status", obj, contentWidth, contentHeight)
+            ],
             contentWidth, contentHeight)
         {
             Position = new(1, 1)
@@ -283,7 +286,7 @@ public partial class CombatScene
     }
 
     /// <summary>
-    /// Name, type, HP, weapon and effects. Lines for things the object doesn't have (HP on a wall, a weapon) are left out.
+    /// Name, type, HP, weapon and actions. Effects are in the Status tab. Lines for things the object doesn't have (HP on a wall, a weapon) are left out.
     /// A snapshot, it doesn't update while the window is open.
     /// </summary>
     
@@ -352,21 +355,33 @@ public partial class CombatScene
                 Line($" {type}: {left}", Color.Yellow);
             }
         }
+    }
 
-        EffectComponent effects = obj.GetComponent<EffectComponent>();
-        if (effects is null) return;
+    /// <summary>
+    /// The Status tab. Every active effect with its duration and what it does, oldest first.
+    /// A snapshot like the Info tab.
+    /// </summary>
+    private static TabItem BuildStatusTab(string header, GameObject obj, int width, int height)
+    {
+        const int RowHeight = 3;  // name, description, blank line
+        const int TabHeaders = 4; // rows the tab control takes for its headers and border
 
-        y++;
-        Line("Effects:");
+        Panel panel = new(width, height);
+        int lineWidth = width - 4;
 
-        List<IEffect> active = effects.Effects.ToList();
+        List<IEffect> active = obj.GetComponent<EffectComponent>()?.Effects.ToList() ?? new();
         if (active.Count == 0)
         {
-            Line(" None", Color.Gray);
-            return;
+            panel.Add(new Label(lineWidth) { DisplayText = "No status effects.", Position = new(1, 1), TextColor = Color.Gray });
+            return new TabItem(header, panel);
         }
 
-        foreach (IEffect effect in active)
+        // too many to fit, the last row says how many are missing
+        int rows = (height - TabHeaders - 1) / RowHeight;
+        int fits = active.Count > rows ? rows - 1 : active.Count;
+
+        int y = 1;
+        foreach (IEffect effect in active.Take(fits))
         {
             string duration = effect.Duration < 0 ? "permanent" : $"{effect.Duration} turn{(effect.Duration == 1 ? "" : "s")}";
 
@@ -375,8 +390,15 @@ public partial class CombatScene
                 : effect.Tags.HasFlag(EffectTag.Debuff) ? Color.Red
                 : Color.White;
 
-            Line($" {effect.Name} ({duration})", colour);
+            panel.Add(new Label(lineWidth) { DisplayText = $"{effect.Name} ({duration})", Position = new(1, y), TextColor = colour });
+            panel.Add(new Label(lineWidth) { DisplayText = $" {effect.Description}", Position = new(1, y + 1), TextColor = Color.Gray });
+            y += RowHeight;
         }
+
+        if (fits < active.Count)
+            panel.Add(new Label(lineWidth) { DisplayText = $"...and {active.Count - fits} more.", Position = new(1, y), TextColor = Color.Gray });
+
+        return new TabItem(header, panel);
     }
 
     private void RestoreFocus()
