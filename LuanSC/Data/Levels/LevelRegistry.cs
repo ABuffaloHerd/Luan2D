@@ -364,6 +364,43 @@ public static class LevelRegistry
         Description = "Not suitable for children under 5. Do not expose to water.",
     };
 
+    [Battle("Boss Test", BattleCategory.TEST, Order = 8)]
+    public static CombatSettings BossTest() => new()
+    {
+        Units =
+        [
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Hirina",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'H',
+                Colour = Color.Red,
+                Position = new(5, 5),
+                Hp = 250,
+                Speed = 100,
+                Weapon = "Katana",
+            },
+            new UnitDefinition
+            {
+                Kind = UnitKind.ENEMY,
+                Name = "Big Zombie",
+                UnitType = UnitType.UNDEAD,
+                Glyph = 'Z',
+                Colour = Color.Green,
+                Position = new(10, 5),
+                Hp = 300,
+                Speed = 50,
+                Ai = new("Zombie"),
+                Boss = new(Bars: 3), // 100 HP per bar
+            },
+        ],
+
+        Width = 45,
+        Height = 45,
+        Description = "",
+    };
+
     [Battle("Condition Test", BattleCategory.TEST, Order = 1)]
     public static CombatSettings ConditionTest() => new()
     {

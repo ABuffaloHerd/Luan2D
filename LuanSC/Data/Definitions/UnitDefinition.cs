@@ -38,6 +38,12 @@ public sealed record UnitDefinition
     public int? Hp { get; init; }
 
     /// <summary>
+    /// Shows the unit in the boss bar over the arena, e.g. new(Bars: 3). Null for everyone else. Needs HP to show up.
+    /// Only one boss shows at a time, the first in the level. The next one takes over when they die.
+    /// </summary>
+    public BossDefinition Boss { get; init; }
+
+    /// <summary>
     /// Skipped without a SpeedComponent (walls, furniture), it does not make the unit take turns.
     /// </summary>
     public int? Speed { get; init; }
@@ -84,6 +90,12 @@ public sealed record UnitDefinition
     /// </summary>
     public List<EffectDefinition> Effects { get; init; } = new();
 }
+
+/// <summary>
+/// How a boss shows in the boss bar. Bars splits the unit's Hp into that many stacked bars, it doesn't add any:
+/// Hp = 300 with 3 bars is 100 HP per bar. Title replaces the unit's name over the bar.
+/// </summary>
+public sealed record BossDefinition(int Bars = 1, string Title = null);
 
 /// <summary>
 /// A resource on one unit. Changes the unit's existing one of that type, or adds it if they don't have it.
