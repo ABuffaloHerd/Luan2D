@@ -212,5 +212,16 @@ namespace LuanSC.Objects.Weapons
             w.Abilities.Add(water);
             return w;
         }
+
+        [Register]
+        public static Weapon GreatAxe()
+        {
+            Pattern p = new();
+            p.Mark(0, -1);
+            Weapon g = new Weapon("Great Axe", 50, p);
+            g.Abilities.Add(new BasicAttack(g.Damage));
+            g.Description = "You've been hit by, you've been struck by, truck";
+            return g;
+        }
     }
 }

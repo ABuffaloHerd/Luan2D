@@ -384,21 +384,23 @@ public static class LevelRegistry
             new UnitDefinition
             {
                 Kind = UnitKind.ENEMY,
-                Name = "Big Zombie",
+                Name = "The Juggerknight",
                 UnitType = UnitType.UNDEAD,
-                Glyph = 'Z',
-                Colour = Color.Green,
+                Glyph = (char)0x02,
+                Colour = Color.DarkRed,
                 Position = new(10, 5),
-                Hp = 300,
+                Hp = 1000,
                 Speed = 50,
                 Ai = new("Zombie"),
-                Boss = new(Bars: 3), // 100 HP per bar
+                Weapon = "GreatAxe",
+                Boss = new(Bars: 10),
             },
         ],
 
         Width = 45,
         Height = 45,
         Description = "",
+        Music = "throne"
     };
 
     [Battle("Condition Test", BattleCategory.TEST, Order = 1)]
