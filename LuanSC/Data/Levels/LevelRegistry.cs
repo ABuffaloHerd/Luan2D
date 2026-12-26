@@ -392,7 +392,7 @@ public static class LevelRegistry
                 Hp = 1000,
                 Speed = 50,
                 Ai = new("Zombie"),
-                Weapon = "GreatAxe",
+                Weapon = "Throngler",
                 Def = 40,
                 Res = 50,
                 Boss = new(Bars: 10),
