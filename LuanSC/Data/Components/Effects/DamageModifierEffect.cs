@@ -14,6 +14,7 @@ namespace LuanSC.Data.Components.Effects;
 public abstract class DamageModifierEffect : IEffect
 {
     public abstract string Name { get; }
+    public abstract string Description { get; }
     public abstract EffectTag Tags { get; }
     public int Duration { get; set; }
     public GameObject Owner { get; private set; }

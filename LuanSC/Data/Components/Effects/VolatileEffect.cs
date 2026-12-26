@@ -15,6 +15,7 @@ namespace LuanSC.Data.Components.Effects;
 public class VolatileEffect : IEffect, IDeathListener
 {
     public string Name => "Volatile";
+    public string Description => $"Explodes on death.";
     public GameObject Owner { get; private set; }
 
     public int Duration { get; set; }

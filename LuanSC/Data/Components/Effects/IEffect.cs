@@ -13,6 +13,9 @@ public interface IEffect : IComponent
 
     bool IsExpired => Duration == 0;
 
+    // one line for the Status tab of the inspect window, 60 characters or so. What it does, with its current numbers.
+    string Description => string.Empty;
+
     // what kind of effect this is, for EffectComponent.HasTag. Untagged effects can still be found by type with Has<T>.
     EffectTag Tags => EffectTag.None;
 

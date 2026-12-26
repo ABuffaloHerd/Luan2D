@@ -12,6 +12,7 @@ namespace LuanSC.Data.Components.Effects;
 public class VulnerableEffect(int duration, int percent) : DamageModifierEffect(duration)
 {
     public override string Name => "Vulnerable";
+    public override string Description => $"Takes {Percent}% more damage.";
     public override EffectTag Tags => EffectTag.Defensive | EffectTag.Debuff;
     public int Percent { get; set; } = percent;
 

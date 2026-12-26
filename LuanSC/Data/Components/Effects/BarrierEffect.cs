@@ -13,6 +13,7 @@ public class BarrierEffect : IEffect
     public int Duration { get; set; }
 
     public string Name => "Barrier";
+    public string Description => "Blocks all incoming damage.";
     public EffectTag Tags => EffectTag.Defensive | EffectTag.Buff;
 
     public GameObject Owner { get; private set; }
