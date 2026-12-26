@@ -202,6 +202,9 @@ namespace LuanSC.Scenes
             if (!IsPaused && currentControlledGameObject.GetComponent<ControllableComponent>() is null)
                 UpdateAI(delta);
 
+            // the AI can end the fight, e.g. by killing the last friend, and then nobody has a turn
+            if (currentControlledGameObject is null) return;
+
             overlayBlinkTimer += delta;
 
             // Refresh the overlay if it's visible and is dirty. Targeting always draws, H or not
@@ -221,6 +224,8 @@ namespace LuanSC.Scenes
         {
             overlay.Clear();
 
+            if (currentControlledGameObject is null) return;
+
             // This is only used for pattern rendering for now
             // Get current pattern from active controllable object.
 
@@ -235,7 +240,6 @@ namespace LuanSC.Scenes
             }
 
             // check for a weapon component
-            if (currentControlledGameObject is null) return;
             WeaponComponent w = currentControlledGameObject.GetComponent<WeaponComponent>();
             if (w == null) return;
 

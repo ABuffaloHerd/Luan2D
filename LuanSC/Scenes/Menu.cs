@@ -40,7 +40,7 @@ namespace LuanSC.Scenes
 
             Button b2 = new(20, 1)
             {
-                Text = "Test Scene",
+                Text = "Test Scene", // deprecated. marked for removal
                 Position = new(controls.Width / 2 - 10, 7)
             };
             b2.Click += (s, e) =>
@@ -60,7 +60,7 @@ namespace LuanSC.Scenes
 
             Button b4 = new(20, 1)
             {
-                Text = "Combat Scene",
+                Text = "Combat Scene", // deprecated, use Battle Selection instead. marked for removal
                 Position = new(controls.Width / 2 - 10, 11)
             };
             b4.Click += (s, e) =>
@@ -98,6 +98,16 @@ namespace LuanSC.Scenes
                 GameRoot.sceneManger.PushScene(manager => new MusicRoomScene(manager), new WipeTransition());
             };
 
+            Button b8 = new(20, 1)
+            {
+                Text = "Settings",
+                Position = new(controls.Width / 2 - 10, 19)
+            };
+            b8.Click += (s, e) =>
+            {
+                GameRoot.sceneManger.PushScene(manager => new SettingsScene(manager), new WipeTransition());
+            };
+
             controls.Controls.Add(b);
             controls.Controls.Add(b2);
             controls.Controls.Add(b3);
@@ -105,6 +115,7 @@ namespace LuanSC.Scenes
             controls.Controls.Add(b5);
             controls.Controls.Add(b6);
             controls.Controls.Add(b7);
+            controls.Controls.Add(b8);
 
             surface.Children.Add(controls);
 
