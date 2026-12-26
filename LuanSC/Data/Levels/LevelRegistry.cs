@@ -350,7 +350,7 @@ public static class LevelRegistry
             {
                 Kind = UnitKind.ENEMY,
                 Name = "Target Dummy",
-                UnitType = UnitType.MECHANICAL, // a construct, not alive
+                UnitType = UnitType.MECHANICAL,
                 Glyph = 'T',
                 Colour = Color.White,
                 Position = new(15, 15),
