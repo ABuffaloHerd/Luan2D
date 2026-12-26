@@ -57,7 +57,7 @@ namespace LuanSC.Data.Levels
         /// <remarks>
         /// A field that needs a component the unit's Kind doesn't come with:
         ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component)
-        ///   - skips it, no error: Hp, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
+        ///   - skips it, no error: Hp, Def, Res, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
         /// StartEffects only go on units that have an EffectComponent after that, so plain furniture and walls don't get them.
         /// </remarks>
         /// <param name="context">the fight they're built for. Start effects and held items get it in OnApply.</param>
@@ -119,6 +119,9 @@ namespace LuanSC.Data.Levels
 
             if (obj.GetComponent<HPComponent>() is HPComponent hpComponent)
             {
+                if (unit.Def is int def) hpComponent.DEF = def;
+                if (unit.Res is int res) hpComponent.RES = res;
+
                 foreach ((Element element, int percent) in unit.ElementModifiers)
                     hpComponent.ElementModifiers[element] = percent;
             }

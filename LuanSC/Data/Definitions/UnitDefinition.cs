@@ -38,6 +38,17 @@ public sealed record UnitDefinition
     public int? Hp { get; init; }
 
     /// <summary>
+    /// Base DEF, taken off every physical hit. Effects like Armour add to it. Skipped without an HPComponent (walls).
+    /// </summary>
+    public int? Def { get; init; }
+
+    /// <summary>
+    /// Base RES, the percent taken off every magic hit, e.g. 20 is 20% less. Effects like Magic Armour add to it.
+    /// Skipped without an HPComponent (walls).
+    /// </summary>
+    public int? Res { get; init; }
+
+    /// <summary>
     /// Shows the unit in the boss bar over the arena, e.g. new(Bars: 3). Null for everyone else. Needs HP to show up.
     /// Only one boss shows at a time, the first in the level. The next one takes over when they die.
     /// </summary>

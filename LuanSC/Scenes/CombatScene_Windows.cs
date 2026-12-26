@@ -286,7 +286,7 @@ public partial class CombatScene
     }
 
     /// <summary>
-    /// Name, type, HP, weapon and actions. Effects are in the Status tab. Lines for things the object doesn't have (HP on a wall, a weapon) are left out.
+    /// Name, type, HP, DEF, RES, weapon and actions. Effects are in the Status tab. Lines for things the object doesn't have (HP on a wall, a weapon) are left out.
     /// A snapshot, it doesn't update while the window is open.
     /// </summary>
     
@@ -325,7 +325,15 @@ public partial class CombatScene
 
         HPComponent hp = obj.GetComponent<HPComponent>();
         if (hp is not null)
+        {
             Line($"HP  : {hp.Current} / {hp.Max}", Color.Red);
+            Line($"DEF : {Stat(hp.DEF, hp.TotalDEF)}", Color.LightGray);
+            Line($"RES : {Stat(hp.RES, hp.TotalRES, "%")}", Color.LightBlue);
+        }
+
+        // the total, and what effects did to it if they did anything, e.g. "15 (+5)"
+        static string Stat(int normal, int total, string unit = "")
+            => total == normal ? $"{total}{unit}" : $"{total}{unit} ({total - normal:+0;-0}{unit})";
 
         Weapon weapon = obj.GetComponent<WeaponComponent>()?.Weapon;
         if (weapon is not null)

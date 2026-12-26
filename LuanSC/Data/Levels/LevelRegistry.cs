@@ -393,13 +393,15 @@ public static class LevelRegistry
                 Speed = 50,
                 Ai = new("Zombie"),
                 Weapon = "GreatAxe",
+                Def = 40,
+                Res = 50,
                 Boss = new(Bars: 10),
             },
         ],
 
         Width = 45,
         Height = 45,
-        Description = "",
+        Description = "Reclaim what was taken from you.",
         Music = "throne"
     };
 
