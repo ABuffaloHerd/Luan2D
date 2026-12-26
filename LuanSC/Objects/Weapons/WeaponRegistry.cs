@@ -47,13 +47,13 @@ namespace LuanSC.Objects.Weapons
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2).Mark(0, -3).Mark(0, -4);
             Weapon g = new Weapon("M1918", 8, p);
-            g.Abilities.Add(new RangedAttack(g.Damage)); // make this a burst of 10
+            g.Abilities.Add(new RangedAttack(g.Damage) { Shots = 10 });
             g.Description = "Keep your friends close and your enemies dead. The M1918 Browning Automatic Rifle (BAR) is a family of American automatic rifles and light machine guns used by the United States and numerous other countries during the 20th century.";
             g.Manufacturer = "John Moses Browning";
-            g.Costs.Add(new ResourceCost(ResourceType.AMMO, 1));
-            g.ClipSize = 20;
+            g.Costs.Add(new ResourceCost(ResourceType.AMMO, 10)); // one per bullet
+            g.ClipSize = 20; // two bursts
 
-            return g; // TODO: one metric fuckton of ammo, recoil?
+            return g; // TODO: recoil?
         }
 
         // Hits everything in range

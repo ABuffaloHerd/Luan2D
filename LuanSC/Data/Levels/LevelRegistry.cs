@@ -511,7 +511,7 @@ public static class LevelRegistry
                 Hp = 100,
                 Speed = 90,
                 Weapon = "Gun",
-                ActionLimits = { [ActionType.ATTACK] = 1 }, // one shot per turn
+                ActionLimits = { [ActionType.ATTACK] = 1 }, // one burst per turn
             },
             new UnitDefinition
             {
