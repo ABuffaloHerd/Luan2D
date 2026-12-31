@@ -1,6 +1,7 @@
 ﻿using LuanSC.Data.Components;
 using LuanSC.Data.Components.AI;
 using LuanSC.Data.Definitions;
+using LuanSC.Data.Spells;
 using LuanSC.Objects;
 using System;
 using System.Collections.Generic;
@@ -56,7 +57,8 @@ namespace LuanSC.Data.Levels
         /// </summary>
         /// <remarks>
         /// A field that needs a component the unit's Kind doesn't come with:
-        ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component)
+        ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component),
+        ///     a Weapon with a ClipSize (AMMO, and a SpellbookComponent with Reload)
         ///   - skips it, no error: Hp, Def, Res, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
         /// StartEffects only go on units that have an EffectComponent after that, so plain furniture and walls don't get them.
         /// </remarks>
@@ -107,8 +109,9 @@ namespace LuanSC.Data.Levels
 
             obj.Position = unit.Position;
             if (unit.UnitType != UnitType.UNKNOWN) obj.UnitType = unit.UnitType; // walls tag themselves
+            obj.UnitClass = unit.UnitClass;
             if (unit.Name is not null) obj.Name = unit.Name;
-            if (unit.Boss is BossDefinition boss) obj.AddComponent(new BossComponent(boss.Bars, boss.Title));
+            if (unit.Boss is BossDefinition boss) obj.AddComponent(new BossComponent(boss.Bars, boss.Title, boss.ShowValue));
 
             // start at full health
             if (unit.Hp is int hp && obj.GetComponent<HPComponent>() is HPComponent health)
@@ -129,18 +132,35 @@ namespace LuanSC.Data.Levels
             if (unit.Speed is int speed && obj.GetComponent<SpeedComponent>() is SpeedComponent speedComponent)
                 speedComponent.Speed = speed;
 
-            foreach (ResourceDefinition spec in unit.Resources)
-                ApplyResource(obj, spec);
-
             ActionComponent actions = obj.GetComponent<ActionComponent>();
             foreach ((ActionType type, int max) in unit.ActionLimits)
                 actions?.Configure(type, max);
 
+            int? clipSize = null;
             if (unit.Weapon is not null && obj.GetComponent<WeaponComponent>() is WeaponComponent weapon)
+            {
                 weapon.Weapon = IdDictionary.Weapon(unit.Weapon);
+                CheckClass(unit, weapon.Weapon.Name, weapon.Weapon.UsableBy);
+                clipSize = weapon.Weapon.ClipSize;
+            }
 
-            if (unit.Spells.Count > 0)
-                obj.AddComponent(new SpellbookComponent(unit.Spells.Select(IdDictionary.Spell).ToArray()));
+            // the weapon's clip first, so the level's own resources can change it
+            if (clipSize is int clip)
+                ApplyResource(obj, new ResourceDefinition(ResourceType.AMMO) { Max = clip });
+
+            foreach (ResourceDefinition spec in unit.Resources)
+                ApplyResource(obj, spec);
+
+            List<ISpell> spells = unit.Spells.Select(IdDictionary.Spell).ToList();
+            foreach (ISpell spell in spells)
+                CheckClass(unit, spell.Name, spell.UsableBy);
+
+            // nobody gets a gun they can't reload
+            if (clipSize is not null && !spells.Any(spell => spell is Reload))
+                spells.Add(SpellRegistry.Reload());
+
+            if (spells.Count > 0)
+                obj.AddComponent(new SpellbookComponent(spells.ToArray()));
 
             if (unit.Items.Count > 0)
             {
@@ -157,6 +177,13 @@ namespace LuanSC.Data.Levels
             }
 
             return obj;
+        }
+
+        // a mistake in the level, same as an unknown ID
+        private static void CheckClass(UnitDefinition unit, string thing, UnitClass usableBy)
+        {
+            if (!unit.UnitClass.CanUse(usableBy))
+                throw new ArgumentException($"{unit.Name} ({unit.UnitClass}) can't use {thing}, it's for {usableBy}.");
         }
 
         private static void ApplyResource(GameObject obj, ResourceDefinition spec)

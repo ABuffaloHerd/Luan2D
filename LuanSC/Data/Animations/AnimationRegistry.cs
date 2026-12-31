@@ -303,7 +303,8 @@ public static class AnimationRegistry
     /// <param name="to">Arena cell it lands on. If it's the same as from, it just shows there for a frame.</param>
     /// <param name="color">Colour of the arrow. Defaults to white.</param>
     /// <param name="frameTime">How long it's held on each cell. Defaults to 30ms.</param>
-    public static AnimatedEffect Projectile(Point from, Point to, Color? color = null, TimeSpan? frameTime = null)
+    /// <param name="delayFrames">Frames to wait before it shows up, so a burst can start all its shots at once and still fly one after another.</param>
+    public static AnimatedEffect Projectile(Point from, Point to, Color? color = null, TimeSpan? frameTime = null, int delayFrames = 0)
     {
         Color c = color ?? Color.White;
         TimeSpan duration = frameTime ?? TimeSpan.FromMilliseconds(30);
@@ -326,6 +327,15 @@ public static class AnimationRegistry
             Repeat = false
         };
 
+        // nothing to see yet
+        delayFrames = Math.Max(delayFrames, 0);
+        for (int i = 0; i < delayFrames; i++)
+        {
+            ICellSurface empty = projectile.CreateFrame();
+            empty.DefaultBackground = Color.Transparent;
+            empty.Clear();
+        }
+
         int frames = Math.Max(steps, 1);
         for (int i = 1; i <= frames; i++)
         {
@@ -340,7 +350,7 @@ public static class AnimationRegistry
             frame.SetCellAppearance(cell.X - corner.X, cell.Y - corner.Y, new ColoredGlyph(c, Color.Transparent, glyph));
         }
 
-        projectile.AnimationDuration = duration * frames;
+        projectile.AnimationDuration = duration * (delayFrames + frames);
         projectile.Start();
         return projectile;
     }

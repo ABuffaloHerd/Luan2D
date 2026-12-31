@@ -19,6 +19,11 @@ namespace LuanSC.Objects.Weapons
         public int Damage { get; set; }
 
         /// <summary>
+        /// The classes that can use it, e.g. UnitClass.RANGER | UnitClass.ENGINEER. NONE is everyone. See UnitClassRules.
+        /// </summary>
+        public UnitClass UsableBy { get; set; } = UnitClass.NONE;
+
+        /// <summary>
         /// Multiplies the global crit chance (DamageDice.BaseCritChance) for this weapon's abilities. 1 is no change.
         /// </summary>
         public float CritChanceModifier { get; set; } = 1f;
@@ -36,6 +41,16 @@ namespace LuanSC.Objects.Weapons
         /// Paid once per attack, e.g. one ammo. Nothing fires if any of them can't be paid.
         /// </summary>
         public List<ResourceCost> Costs { get; } = new();
+
+        /// <summary>
+        /// How much AMMO a unit that starts with this weapon holds. It also gets Reload if it doesn't have it.
+        /// A level can still change the size in the unit's Resources. Null for weapons that don't use ammo, set Costs too if it does.
+        /// </summary>
+        /// <remarks>
+        /// Only CombatSettings.BuildUnit reads this. Summons and mechs set up their own ammo, and no AI reloads yet.
+        /// </remarks>
+        public int? ClipSize { get; set; }
+
         public Weapon(string name, int damage)
         {
             Name = name;

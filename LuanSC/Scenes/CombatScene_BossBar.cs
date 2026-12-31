@@ -38,7 +38,7 @@ public partial class CombatScene
         // from the last bar up, repeats if there are more bars than colours
         private static readonly Color[] barColors = [Color.Red, Color.DarkOrange, Color.Green, Color.Blue, Color.Purple];
 
-        private sealed record State(string Name, int Current, int Max, int Bars);
+        private sealed record State(string Name, int Current, int Max, int Bars, bool ShowValue);
 
         private readonly Label nameLabel;
         private readonly TrackedBar bar;
@@ -73,7 +73,7 @@ public partial class CombatScene
 
             // looked up every time, a form swaps the HPComponent
             if (boss?.GetComponent<BossComponent>() is BossComponent info && boss.GetComponent<HPComponent>() is HPComponent hp)
-                next = new State(info.Title ?? boss.Name, hp.Current, hp.Max, info.Bars);
+                next = new State(info.Title ?? boss.Name, hp.Current, hp.Max, info.Bars, info.ShowValue);
 
             if (next == shown) return; // records compare by value
 
@@ -97,7 +97,7 @@ public partial class CombatScene
             nameLabel.TextColor = Color.White;
 
             bar.Progress = progress;
-            bar.DisplayText = $"{state.Current} / {state.Max}";
+            bar.DisplayText = state.ShowValue ? $"{state.Current} / {state.Max}" : "";
             bar.DisplayTextColor = Color.White;
             bar.BarColor = BarColorOf(Math.Max(left, 1));
 

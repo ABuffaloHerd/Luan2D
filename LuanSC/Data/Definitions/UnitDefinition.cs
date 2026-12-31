@@ -27,6 +27,12 @@ public sealed record UnitDefinition
     /// Human, undead and so on. Flags, e.g. UnitType.HUMAN | UnitType.UNDEAD.
     /// </summary>
     public UnitType UnitType { get; init; } = UnitType.UNKNOWN;
+
+    /// <summary>
+    /// Guard, mage and so on. Flags too. A weapon or spell the class can't use is an error when the fight starts.
+    /// NONE can use everything.
+    /// </summary>
+    public UnitClass UnitClass { get; init; } = UnitClass.NONE;
     public string Name { get; init; }
     public char Glyph { get; init; } = '?'; // walls ignore this
     public Color Colour { get; init; } = Color.White;
@@ -105,8 +111,9 @@ public sealed record UnitDefinition
 /// <summary>
 /// How a boss shows in the boss bar. Bars splits the unit's Hp into that many stacked bars, it doesn't add any:
 /// Hp = 300 with 3 bars is 100 HP per bar. Title replaces the unit's name over the bar.
+/// ShowValue = false hides the HP numbers, on the bar and in the inspect window. The bar and its count still show.
 /// </summary>
-public sealed record BossDefinition(int Bars = 1, string Title = null);
+public sealed record BossDefinition(int Bars = 1, string Title = null, bool ShowValue = true);
 
 /// <summary>
 /// A resource on one unit. Changes the unit's existing one of that type, or adds it if they don't have it.

@@ -35,7 +35,7 @@ namespace LuanSC.Objects.Weapons
 
             t.Abilities.Add(new BasicAttack(t.Damage));
 
-            t.Manufacturer = "Found lying by the side of the road";
+            t.Manufacturer = "From ancient times";
             t.Description = "A mysterious, absurdly powerful weapon of unknown origin.";
 
             return t;
@@ -45,11 +45,15 @@ namespace LuanSC.Objects.Weapons
         public static Weapon Gun()
         {
             Pattern p = new();
-            p.Mark(0, -1).Mark(0, -2).Mark(0, -3);
-            Weapon g = new Weapon("Gun", 8, p);
-            g.Abilities.Add(new RangedAttack(g.Damage));
-            //g.Components.Add(new PiercingAttack());
-            return g;
+            p.Mark(0, -1).Mark(0, -2).Mark(0, -3).Mark(0, -4);
+            Weapon g = new Weapon("M1918", 8, p);
+            g.Abilities.Add(new RangedAttack(g.Damage) { Shots = 10 });
+            g.Description = "Keep your friends close and your enemies dead. The M1918 Browning Automatic Rifle (BAR) is a family of American automatic rifles and light machine guns used by the United States and numerous other countries during the 20th century.";
+            g.Manufacturer = "John Moses Browning";
+            g.Costs.Add(new ResourceCost(ResourceType.AMMO, 10)); // one per bullet
+            g.ClipSize = 20; // two bursts
+
+            return g; // TODO: recoil?
         }
 
         // Hits everything in range
@@ -67,12 +71,13 @@ namespace LuanSC.Objects.Weapons
             Weapon s = new Weapon("Shotgun", 6, p);
             s.Abilities.Add(new ShotgunAttack(s.Damage));
             s.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a shell per shot, Reload to refill
+            s.ClipSize = 2;
             s.Description = "The Franchi SPAS-12 is a combat shotgun manufactured by Italian firearms company Franchi from 1979 to 2000.";
             s.Manufacturer = "Franchi";
             return s;
         }
 
-        // Hits the nearest thing ahead and explodes, or explodes at the end of the range. Mind your own feet
+        // No you cannot rocket jump
         [Register]
         public static Weapon RocketLauncher()
         {
@@ -82,6 +87,7 @@ namespace LuanSC.Objects.Weapons
             Weapon r = new Weapon("Rocket Launcher", 30, p);
             r.Abilities.Add(new ExplosionAttack(r.Damage, radius: 2, core: 0, edgePercent: 25)); // 30, 19, 8
             r.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a rocket per shot, Reload to refill
+            r.ClipSize = 3;
             r.Description = "The RPG-7 is a portable, reusable, unguided, shoulder-launched anti-tank rocket launcher.";
             r.Manufacturer = "Bazalt (Found in the aftermath of a war on terror)";
             return r;
@@ -95,8 +101,9 @@ namespace LuanSC.Objects.Weapons
             Weapon c = new Weapon("Crossbow", 10, p);
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
+            c.ClipSize = 1;
 
-            c.Description = "While Boom! Supplies.Inc specializes in explosives, they are not averse to other weapons. Check out this sick crossbow!";
+            c.Description = "While Boom! Supplies.Inc specializes in explosives, their R&D Division is also known for cutting-edge weapon technologies. This crossbow is not a prime example.";
             c.Manufacturer = "Boom! Supplies.Inc";
             return c;
         }
@@ -109,7 +116,8 @@ namespace LuanSC.Objects.Weapons
             Weapon c = new Weapon("Compound Crossbow", 30, p);
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
-            c.Description = "The Boom! Supplies.Inc R&D Division have figured out a system of pulleys and springs that makes the crossbow more powerful, resulting in greater range and damage.";
+            c.ClipSize = 1;
+            c.Description = "The Boom! Supplies.Inc R&D Division have figured out a system of pulleys and springs that makes the crossbow more powerful, resulting in greater range and damage. A fine example of the R&D Division's engineering prowess.";
             c.Manufacturer = "Boom! Supplies.Inc";
             return c;
         }
@@ -164,6 +172,7 @@ namespace LuanSC.Objects.Weapons
             Weapon h = new Weapon("The Hands", 1);
             h.Abilities.Add(new BasicAttack(h.Damage));
             h.Description = "Give em the hands!";
+            h.Manufacturer = "";
             return h;
         }
 
@@ -222,6 +231,33 @@ namespace LuanSC.Objects.Weapons
             g.Abilities.Add(new BasicAttack(g.Damage));
             g.Description = "You've been hit by, you've been struck by, truck";
             return g;
+        }
+
+        [Register]
+        public static Weapon ChiXiao()
+        {
+            Pattern p = new();
+            p.Mark(0, -1).Mark(0, -2);
+            Weapon c = new Weapon("Chi Xiao", 60, p);
+            c.Abilities.Add(new BasicAttack(c.Damage));
+            c.Abilities.Add(new BasicAttack(c.Damage));
+            c.CritChanceModifier = 3f;
+            c.Description = "";
+            c.Manufacturer = "Unknown";
+            return c;
+        }
+
+        [Register]
+        public static Weapon YingXiao()
+        {
+            Pattern p = new();
+            p.Mark(0, -1).Mark(0, -2);
+            Weapon y = new Weapon("Ying Xiao", 80, p);
+            y.Abilities.Add(new BasicAttack(y.Damage));
+            y.Description = "Rage made manifest.";
+            y.Manufacturer = "Unknown";
+            y.CritChanceModifier = 2.5f;
+            return y;
         }
     }
 }

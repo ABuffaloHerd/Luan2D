@@ -28,7 +28,9 @@ public static class ResourceRegistry
         return metal;
     }
 
-    // Shells, bullets, whatever the weapon eats. Starts full, only Reload refills it.
+    // Shells, bullets, whatever the weapon eats. This is what's in the clip, max is the clip size.
+    // There's no reserve: Reload fills the clip back up to max from nowhere, as often as you like, for a SKILL action.
+    // Starts full, only Reload refills it. The size comes from the weapon's ClipSize, a level can change it in the unit's Resources.
     public static ResourceComponent Ammo(int max = 2)
     {
         // HUD labels are 3 characters, AMMO doesn't fit

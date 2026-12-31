@@ -379,7 +379,23 @@ public static class LevelRegistry
                 Position = new(5, 5),
                 Hp = 250,
                 Speed = 100,
-                Weapon = "Katana",
+                Def = 20,
+                Res = 10,
+                Weapon = "ChiXiao",
+            },
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Mariah",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'M',
+                Colour = Color.Cyan,
+                Position = new(5, 6),
+                Hp = 200,
+                Speed = 80,
+                Def = 15,
+                Res = 25,
+                Weapon = "YingXiao",
             },
             new UnitDefinition
             {
@@ -392,7 +408,7 @@ public static class LevelRegistry
                 Hp = 1000,
                 Speed = 50,
                 Ai = new("Zombie"),
-                Weapon = "Throngler",
+                Weapon = "GreatAxe",
                 Def = 40,
                 Res = 50,
                 Boss = new(Bars: 10),
@@ -466,6 +482,54 @@ public static class LevelRegistry
         Width = 45,
         Height = 45,
     };
+
+    [Battle("Firing Range", BattleCategory.TEST, Order = 0)]
+    public static CombatSettings FiringRange() => new()
+    {
+        Units =
+        [
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Hirina",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'H',
+                Colour = Color.Red,
+                Position = new(5, 5),
+                Hp = 250,
+                Speed = 100,
+                Weapon = "Throngler",
+            },
+            new UnitDefinition
+            {
+                Kind = UnitKind.PLAYER,
+                Name = "Minako",
+                UnitType = UnitType.HUMAN,
+                Glyph = 'M',
+                Colour = Color.Gray,
+                Position = new(5, 6),
+                Hp = 100,
+                Speed = 90,
+                Weapon = "Gun",
+                ActionLimits = { [ActionType.ATTACK] = 1 }, // one burst per turn
+            },
+            new UnitDefinition
+            {
+                Kind = UnitKind.ENEMY,
+                Name = "Target Dummy",
+                UnitType = UnitType.MECHANICAL, // a construct, not alive
+                Glyph = 'T',
+                Colour = Color.White,
+                Position = new(10, 5),
+                Hp = 10000,
+                Speed = 50,
+            }
+        ],
+        Width = 45,
+        Height = 45,
+        Description = "Target practice",
+    };
+
     [Battle("Test Arena", BattleCategory.TEST, Order = 2)]
     public static CombatSettings Test() => new()
     {
@@ -530,7 +594,7 @@ public static class LevelRegistry
                 [
                     new(ResourceType.MP) { Max = 50 },
                     new(ResourceType.SP) { Max = 75 },
-                    new(ResourceType.AMMO), // 2 shells
+                    new(ResourceType.AMMO) { Max = 2 }, // 2 bolts, one more than the crossbow normally holds
                 ],
                 Spells = ["Reload"],
                 Effects = [new("Barrier", Duration: 1)],
