@@ -326,7 +326,9 @@ public partial class CombatScene
         HPComponent hp = obj.GetComponent<HPComponent>();
         if (hp is not null)
         {
-            Line($"HP  : {hp.Current} / {hp.Max}", Color.Red);
+            // some bosses hide their HP
+            string value = obj.GetComponent<BossComponent>() is { ShowValue: false } ? "???" : $"{hp.Current} / {hp.Max}";
+            Line($"HP  : {value}", Color.Red);
             Line($"DEF : {Stat(hp.DEF, hp.TotalDEF)}", Color.LightGray);
             Line($"RES : {Stat(hp.RES, hp.TotalRES, "%")}", Color.LightBlue);
         }

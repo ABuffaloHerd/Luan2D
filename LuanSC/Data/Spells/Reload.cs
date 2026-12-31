@@ -9,6 +9,7 @@ namespace LuanSC.Data.Spells;
 
 /// <summary>
 /// Refills the caster's ammo to max. Refused when it's already full, so the skill isn't wasted.
+/// This forces ammo management when you have to pick between reloading or using a skill.
 /// </summary>
 public class Reload : CastableSpell
 {

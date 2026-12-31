@@ -111,7 +111,7 @@ namespace LuanSC.Data.Levels
             if (unit.UnitType != UnitType.UNKNOWN) obj.UnitType = unit.UnitType; // walls tag themselves
             obj.UnitClass = unit.UnitClass;
             if (unit.Name is not null) obj.Name = unit.Name;
-            if (unit.Boss is BossDefinition boss) obj.AddComponent(new BossComponent(boss.Bars, boss.Title));
+            if (unit.Boss is BossDefinition boss) obj.AddComponent(new BossComponent(boss.Bars, boss.Title, boss.ShowValue));
 
             // start at full health
             if (unit.Hp is int hp && obj.GetComponent<HPComponent>() is HPComponent health)

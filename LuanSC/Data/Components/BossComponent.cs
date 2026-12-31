@@ -22,10 +22,16 @@ public class BossComponent : IComponent
     /// </summary>
     public int Bars { get; }
 
-    public BossComponent(int bars = 1, string title = null)
+    /// <summary>
+    /// False hides the HP numbers from the player, on the boss bar and in the inspect window.
+    /// </summary>
+    public bool ShowValue { get; }
+
+    public BossComponent(int bars = 1, string title = null, bool showValue = true)
     {
         Bars = Math.Max(bars, 1);
         Title = title;
+        ShowValue = showValue;
     }
 
     public void SetOwner(GameObject owner)
