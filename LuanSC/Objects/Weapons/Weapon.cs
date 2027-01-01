@@ -19,6 +19,7 @@ namespace LuanSC.Objects.Weapons
         public string Description { get; set; }
         public string Manufacturer { get; set; } = "Found lying by the side of the road";
         public int Damage { get; set; }
+        public char Glyph { get; init; } = (char)0;
 
         /// <summary>
         /// The classes that can use it, e.g. UnitClass.RANGER | UnitClass.ENGINEER. NONE is everyone. See UnitClassRules.

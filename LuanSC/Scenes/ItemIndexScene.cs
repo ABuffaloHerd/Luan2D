@@ -58,10 +58,10 @@ public class ItemIndexScene : Scene
 
         TabControl tabControl = new(
             [
-                new TabItem("Items", ListPanel(listWidth, listHeight, IdDictionary.ItemIds.Select(IdDictionary.Item).Select(ItemEntry))),
-                new TabItem("Weapons", ListPanel(listWidth, listHeight, IdDictionary.WeaponIds.Select(IdDictionary.Weapon).Select(w => new Entry(w.Name, w)))),
-                new TabItem("Gear", ListPanel(listWidth, listHeight, IdDictionary.GearIds.Select(IdDictionary.Gear).Select(g => new Entry(g.Name, g)))),
-                new TabItem("Spells", ListPanel(listWidth, listHeight, IdDictionary.SpellIds.Select(IdDictionary.Spell).Select(s => new Entry(s.Name, s)))),
+                new TabItem("Items", ListPanel(listWidth, listHeight, IdDictionary.ItemIds.Select(IdDictionary.Item).Select(i => NewEntry(i.Glyph, i.Name, i)))),
+                new TabItem("Weapons", ListPanel(listWidth, listHeight, IdDictionary.WeaponIds.Select(IdDictionary.Weapon).Select(w => NewEntry(w.Glyph, w.Name, w)))),
+                new TabItem("Gear", ListPanel(listWidth, listHeight, IdDictionary.GearIds.Select(IdDictionary.Gear).Select(g => NewEntry(g.Glyph, g.Name, g)))),
+                new TabItem("Spells", ListPanel(listWidth, listHeight, IdDictionary.SpellIds.Select(IdDictionary.Spell).Select(s => NewEntry(NO_GLYPH, s.Name, s)))),
             ],
             Controls.Width, Controls.Height);
 
@@ -90,15 +90,19 @@ public class ItemIndexScene : Scene
     }
 
     /// <summary>
-    /// One row of a list. Thing is the Item, Weapon, Gear or ISpell it stands for.
+    /// One row of a list. Name is what it's sorted by, Text has the glyph in front too. Thing is the Item, Weapon, Gear or ISpell it stands for.
     /// </summary>
-    private sealed record Entry(string Text, object Thing)
+    private sealed record Entry(string Name, string Text, object Thing)
     {
         public override string ToString() => Text; // what the ListBox draws
     }
 
-    // the glyph it has on the arena floor, then the name
-    private static Entry ItemEntry(Item item) => new($"{item.Glyph} {item.Name}", item);
+    private const char NO_GLYPH = (char)0;
+
+    private static Entry NewEntry(char glyph, string name, object thing) => new(name, GlyphPrefix(glyph) + name, thing);
+
+    // the glyph and a space, or nothing for things without one
+    private static string GlyphPrefix(char glyph) => glyph == NO_GLYPH ? "" : $"{glyph} ";
 
     /// <summary>
     /// A tab's content: a list of entries, sorted by name. Picking one shows it in the info panel.
@@ -108,7 +112,7 @@ public class ItemIndexScene : Scene
         Panel panel = new(width, height);
 
         ListBox list = new(width, height - 2) { Position = new(0, 0) }; 
-        foreach (Entry entry in entries.OrderBy(e => e.Thing switch { Item i => i.Name, _ => e.Text }))
+        foreach (Entry entry in entries.OrderBy(e => e.Name))
             list.Items.Add(entry);
 
         list.SelectedItemChanged += (s, e) => Show(e.Item as Entry);
@@ -136,9 +140,15 @@ public class ItemIndexScene : Scene
         text.Start();
     }
 
+    // the first line: the glyph if there is one, then the name
+    private int Title(char glyph, Color glyphColour, string name)
+        => glyph == NO_GLYPH
+            ? text.Add(name, Color.Yellow, 1)
+            : text.AddLine(text.Piece(GlyphPrefix(glyph), glyphColour) + text.Piece(name, Color.Yellow), 1);
+
     private void ShowItem(Item item)
     {
-        int y = text.AddLine(text.Piece($"{item.Glyph} ", item.Colour) + text.Piece(item.Name, Color.Yellow), 1);
+        int y = Title(item.Glyph, item.Colour, item.Name);
         y = text.Add($"Manufacturer: {item.Manufacturer}", Color.Gray, y) + 1;
         y = Description(item.Description, y);
 
@@ -163,7 +173,7 @@ public class ItemIndexScene : Scene
 
     private void ShowWeapon(Weapon weapon)
     {
-        int y = text.Add(weapon.Name, Color.Yellow, 1);
+        int y = Title(weapon.Glyph, Color.White, weapon.Name);
         y = text.Add($"Manufacturer: {weapon.Manufacturer}", Color.Gray, y) + 1;
         y = Description(weapon.Description, y);
 
@@ -191,7 +201,7 @@ public class ItemIndexScene : Scene
 
     private void ShowGear(Gear gear)
     {
-        int y = text.Add(gear.Name, Color.Yellow, 1);
+        int y = Title(gear.Glyph, Color.White, gear.Name);
         y = text.Add($"Manufacturer: {gear.Manufacturer}", Color.Gray, y) + 1;
         y = Description(gear.Description, y);
 

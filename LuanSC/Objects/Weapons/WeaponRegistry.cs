@@ -16,7 +16,10 @@ namespace LuanSC.Objects.Weapons
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2);
 
-            Weapon k = new Weapon("Katana", 10, p);
+            Weapon k = new Weapon("Katana", 10, p)
+            {
+                Glyph = (char)0x2F
+            };
 
             // Dual strike
             k.Abilities.Add(new BasicAttack(k.Damage));
@@ -31,7 +34,10 @@ namespace LuanSC.Objects.Weapons
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2).Mark(0, -3).Mark(0, -4);
             p.Mark(1, 0).Mark(-1, 0).Mark(1, -1).Mark(-1, -1);
-            Weapon t = new Weapon("The Throngler", 500, p); // five hundred damage.
+            Weapon t = new Weapon("The Throngler", 500, p)
+            {
+                Glyph = (char)0x2F
+            }; // five hundred damage.
 
             t.Abilities.Add(new BasicAttack(t.Damage));
 
@@ -46,7 +52,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2).Mark(0, -3).Mark(0, -4);
-            Weapon g = new Weapon("M1918", 8, p);
+            Weapon g = new Weapon("M1918", 8, p)
+            {
+                Glyph = (char)0x25
+            };
             g.Abilities.Add(new RangedAttack(g.Damage) { Shots = 10 });
             g.Description = "Keep your friends close and your enemies dead. The M1918 Browning Automatic Rifle (BAR) is a family of American automatic rifles and light machine guns used by the United States and numerous other countries during the 20th century.";
             g.Manufacturer = "John Moses Browning";
@@ -68,7 +77,10 @@ namespace LuanSC.Objects.Weapons
             p.Mark(1, -2);
             p.Mark(-1, -2);
 
-            Weapon s = new Weapon("Shotgun", 6, p);
+            Weapon s = new Weapon("Shotgun", 6, p)
+            {
+                Glyph = (char)0xF0
+            };
             s.Abilities.Add(new ShotgunAttack(s.Damage));
             s.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a shell per shot, Reload to refill
             s.ClipSize = 2;
@@ -84,7 +96,10 @@ namespace LuanSC.Objects.Weapons
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2).Mark(0, -3).Mark(0, -4).Mark(0, -5);
 
-            Weapon r = new Weapon("Rocket Launcher", 30, p);
+            Weapon r = new Weapon("Rocket Launcher", 30, p)
+            {
+                Glyph = (char)0xCD
+            };
             r.Abilities.Add(new ExplosionAttack(r.Damage, radius: 2, core: 0, edgePercent: 25)); // 30, 19, 8
             r.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a rocket per shot, Reload to refill
             r.ClipSize = 3;
@@ -98,7 +113,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -4).Mark(0, -2).Mark(0, -3);
-            Weapon c = new Weapon("Crossbow", 10, p);
+            Weapon c = new Weapon("Crossbow", 10, p)
+            {
+                Glyph = (char)0x1A
+            };
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
             c.ClipSize = 1;
@@ -113,7 +131,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -4).Mark(0, -2).Mark(0, -3).Mark(0, -4).Mark(0, -5).Mark(0, -6);
-            Weapon c = new Weapon("Compound Crossbow", 30, p);
+            Weapon c = new Weapon("Compound Crossbow", 30, p)
+            {
+                Glyph = (char)0x1A
+            };
             c.Abilities.Add(new RangedAttack(c.Damage));
             c.Costs.Add(new ResourceCost(ResourceType.AMMO, 1)); // a bolt per shot, Reload to refill
             c.ClipSize = 1;
@@ -194,7 +215,10 @@ namespace LuanSC.Objects.Weapons
             p.Mark(0, -4);
             p.Mark(0, -5);
 
-            Weapon m = new Weapon("Mana Lens", 20, p);
+            Weapon m = new Weapon("Mana Lens", 20, p)
+            {
+                Glyph = (char)0x15
+            };
             m.Abilities.Add(new MagicAttack(m.Damage));
 
             m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens helps focus magic energy and is perfect for beginners.";
@@ -207,7 +231,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2).Mark(0, -3);
-            Weapon w = new Weapon("Water Staff", 15, p);
+            Weapon w = new Weapon("Water Staff", 15, p)
+            {
+                Glyph = (char)0xF4
+            };
 
             MagicAttack water = new(w.Damage)
             {
@@ -227,7 +254,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -1);
-            Weapon g = new Weapon("Great Axe", 50, p);
+            Weapon g = new Weapon("Great Axe", 50, p)
+            {
+                Glyph = (char)0xE7
+            };
             g.Abilities.Add(new BasicAttack(g.Damage));
             g.Description = "You've been hit by, you've been struck by, truck";
             return g;
@@ -238,7 +268,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2);
-            Weapon c = new Weapon("Chi Xiao", 60, p);
+            Weapon c = new Weapon("Chi Xiao", 60, p)
+            { 
+                Glyph = (char)0x2F
+            };
             c.Abilities.Add(new BasicAttack(c.Damage));
             c.Abilities.Add(new BasicAttack(c.Damage));
             c.CritChanceModifier = 3f;
@@ -252,7 +285,10 @@ namespace LuanSC.Objects.Weapons
         {
             Pattern p = new();
             p.Mark(0, -1).Mark(0, -2);
-            Weapon y = new Weapon("Ying Xiao", 80, p);
+            Weapon y = new Weapon("Ying Xiao", 80, p)
+            {
+                Glyph = (char)0x2f
+            };
             y.Abilities.Add(new BasicAttack(y.Damage));
             y.Description = "Rage made manifest.";
             y.Manufacturer = "Unknown";

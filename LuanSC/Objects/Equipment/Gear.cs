@@ -22,6 +22,8 @@ public class Gear : IRegistered
     public string Manufacturer { get; init; } = "Found lying by the side of the road";
     public GearSlot Slot { get; init; }
 
+    public char Glyph { get; init; } = (char)0;
+
     /// <summary>
     /// The classes that can wear it. NONE is everyone. See UnitClassRules.
     /// </summary>

@@ -16,7 +16,8 @@ public static class GearRegistry
         {
             Manufacturer = "Boom! Supplies.Inc H&S Compliance Team",
             Effects = [() => new ArmourEffect(-1, def)],
-            UsableBy = UnitClass.ENGINEER | UnitClass.TANK
+            UsableBy = UnitClass.ENGINEER | UnitClass.TANK,
+            Glyph = (char)0x02
         };
     }
     [Register]
@@ -26,7 +27,8 @@ public static class GearRegistry
         {
             Manufacturer = "Safety Gear Ltd, a subsidiary of Boom! Supplies.Inc",
             Effects = [() => new ArmourEffect(-1, def)],
-            UsableBy = UnitClass.ALL & ~(UnitClass.CLERIC | UnitClass.MAGE) // NOT these
+            UsableBy = UnitClass.ALL & ~(UnitClass.CLERIC | UnitClass.MAGE), // NOT these
+            Glyph = (char)0x1F
         };
     }
 
@@ -35,6 +37,7 @@ public static class GearRegistry
     {
         return new Gear("Warded Cloak", $"+{res} RES.", GearSlot.ARMOUR)
         {
+            Manufacturer = "Mystic Textiles Co.",
             Effects = [() => new MagicArmourEffect(-1, res)]
         };
     }
