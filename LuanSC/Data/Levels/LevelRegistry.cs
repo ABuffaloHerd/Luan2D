@@ -530,6 +530,76 @@ public static class LevelRegistry
         Description = "Target practice",
     };
 
+    // the only level so far that uses the player's own party, see PartySpawns
+    [Battle("Party Test", BattleCategory.TEST, Order = 9)]
+    public static CombatSettings PartyTest()
+    {
+        static UnitDefinition Zombie(int x, int y) => new()
+        {
+            Kind = UnitKind.ENEMY,
+            Name = "Zombie",
+            UnitType = UnitType.UNDEAD,
+            Glyph = 'Z',
+            Colour = Color.Green,
+            Position = new(x, y),
+            Hp = 80,
+            Speed = 50,
+            Weapon = "Katana", // enough physical damage to see what DEF does
+            Ai = new("Zombie"),
+        };
+
+        return new()
+        {
+            PartySpawns = [new(5, 8), new(5, 10), new(5, 12), new(3, 8), new(3, 10), new(3, 12)],
+
+            Units =
+            [
+                Zombie(20, 8),
+                Zombie(20, 12),
+
+                // magic damage, for RES
+                new UnitDefinition
+                {
+                    Kind = UnitKind.ENEMY,
+                    Name = "Ghoul",
+                    UnitType = UnitType.UNDEAD,
+                    Glyph = 'G',
+                    Colour = Color.Purple,
+                    Position = new(22, 10),
+                    Hp = 80,
+                    Speed = 50,
+                    Weapon = "WaterStaff",
+                    Ai = new("Zombie"),
+                },
+
+                // stands still, to try weapons on
+                new UnitDefinition
+                {
+                    Kind = UnitKind.ENEMY,
+                    Name = "Target Dummy",
+                    UnitType = UnitType.MECHANICAL,
+                    Glyph = 'T',
+                    Colour = Color.White,
+                    Position = new(10, 4),
+                    Hp = 300,
+                    Speed = 50,
+                },
+            ],
+
+            // something to pick up and bring home
+            Items =
+            [
+                new("Potion", 2) { Position = new(8, 9) },
+                new("Grenade") { Position = new(8, 11) },
+                new("LuckyCharm") { Position = new(8, 13) },
+            ],
+
+            Width = 45,
+            Height = 45,
+            Description = "Fight with your own equipment for once.",
+        };
+    }
+
     [Battle("Test Arena", BattleCategory.TEST, Order = 2)]
     public static CombatSettings Test() => new()
     {

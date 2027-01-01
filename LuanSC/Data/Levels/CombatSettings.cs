@@ -1,4 +1,5 @@
-﻿using LuanSC.Data.Components;
+﻿using LuanSC.Characters;
+using LuanSC.Data.Components;
 using LuanSC.Data.Components.AI;
 using LuanSC.Data.Definitions;
 using LuanSC.Data.Spells;
@@ -18,6 +19,17 @@ namespace LuanSC.Data.Levels
     public sealed record CombatSettings
     {
         public List<UnitDefinition> Units { get; init; } = new();
+
+        /// <summary>
+        /// Where the player's own party starts, one cell for each character, in party order. This is also the most that can come along.
+        /// Empty means the party is fixed: only the PLAYER units in Units. A level can have both, then those are guests.
+        /// </summary>
+        public List<Point> PartySpawns { get; init; } = new();
+
+        /// <summary>
+        /// True if the player brings their own party, false if the level decides who fights and with what.
+        /// </summary>
+        public bool IsPartyCustomizable => PartySpawns.Count > 0;
 
         /// <summary>
         /// Applied to every unit that can have effects, after their own. Each unit gets its own copy, e.g. a weather effect.
@@ -54,6 +66,28 @@ namespace LuanSC.Data.Levels
         public string Music { get; init; }
 
         /// <summary>
+        /// Who from the party would fight here: the first ones in party order, as many as there are spawns. Nobody on a fixed level.
+        /// </summary>
+        public IEnumerable<Character> Fighters(Party party) => party.Members.Take(PartySpawns.Count);
+
+        /// <summary>
+        /// The same level with the party standing on its spawns, as they're equipped right now. Fixed levels come back unchanged.
+        /// </summary>
+        /// <exception cref="ArgumentException">the level needs a party and there's nobody in it</exception>
+        public CombatSettings WithParty(Party party)
+        {
+            if (!IsPartyCustomizable) return this;
+
+            List<UnitDefinition> fighters = Fighters(party)
+                .Zip(PartySpawns, (character, spawn) => character.GetUnitDefinition() with { Position = spawn })
+                .ToList();
+
+            if (fighters.Count == 0) throw new ArgumentException("This level needs a party, and there's nobody in it.");
+
+            return this with { Units = [.. fighters, .. Units], PartySpawns = [] }; // spawns are used up, so this can't add them twice
+        }
+
+        /// <summary>
         /// New game objects for every unit. Call once per fight, the objects keep their state.
         /// </summary>
         /// <remarks>
@@ -66,6 +100,8 @@ namespace LuanSC.Data.Levels
         /// <param name="context">the fight they're built for. Start effects and held items get it in OnApply.</param>
         public List<GameObject> BuildObjects(ICombatContext context)
         {
+            if (IsPartyCustomizable) throw new InvalidOperationException("Call WithParty first, this level has spawns but no party on them.");
+
             List<GameObject> objects = new();
 
             foreach (UnitDefinition unit in Units)

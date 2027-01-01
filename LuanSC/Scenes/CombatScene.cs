@@ -1,4 +1,5 @@
-﻿using LuanSC.Data;
+﻿using LuanSC.Characters;
+using LuanSC.Data;
 using LuanSC.Data.Components;
 using SadConsole.Components;
 using SadConsole.Effects;
@@ -58,6 +59,9 @@ namespace LuanSC.Scenes
             // Setup use mouse
             this.UseMouse = true;
 
+
+            // the player's own characters, on levels that let them bring some
+            settings = settings.WithParty(GameSession.Party);
 
             // Set up surfaces and borders
             this.settings = settings;

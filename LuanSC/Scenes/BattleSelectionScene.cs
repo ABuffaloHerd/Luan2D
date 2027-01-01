@@ -1,4 +1,5 @@
-﻿using LuanSC.Data;
+﻿using LuanSC.Characters;
+using LuanSC.Data;
 using LuanSC.Data.Audio;
 using LuanSC.Data.Definitions;
 using LuanSC.Scenes.Transitions;
@@ -112,7 +113,12 @@ public class BattleSelectionScene : Scene
     private void Select(BattleEntry? battle)
     {
         selected = battle?.Create();
-        launch.IsEnabled = selected is not null;
+
+        // a level that needs the player's party can't start without one
+        Party party = GameSession.Party;
+        bool nobodyToBring = selected is not null && selected.IsPartyCustomizable && !selected.Fighters(party).Any();
+        launch.IsEnabled = selected is not null && !nobodyToBring;
+
         MusicPlayer.SetLayers(MusicLayers);
 
         text.Clear();
@@ -128,10 +134,18 @@ public class BattleSelectionScene : Scene
             string description = string.IsNullOrWhiteSpace(selected.Description) ? "No description." : selected.Description;
             y = AddWrapped(description, Color.White, y) + 1;
 
-            y = AddWrapped($"Arena: {selected.Width} x {selected.Height}", Color.Gray, y) + 1;
+            y = AddWrapped($"Arena: {selected.Width} x {selected.Height}", Color.Gray, y);
+            y = selected.IsPartyCustomizable
+                ? AddWrapped($"Party: customizable, max {selected.PartySpawns.Count}", Color.LightGreen, y) + 1
+                : AddWrapped("Party: fixed", Color.Gray, y) + 1;
 
-            y = AddUnits("Party", UnitKind.PLAYER, selected, y);
-            AddUnits("Enemies", UnitKind.ENEMY, selected, y);
+            if (nobodyToBring)
+                y = AddWrapped("Nobody is in your party. Add someone in the inventory.", Color.Orange, y) + 1;
+
+            // whoever would go in right now
+            CombatSettings lineup = nobodyToBring ? selected : selected.WithParty(party);
+            y = AddUnits("Party", UnitKind.PLAYER, lineup, y);
+            AddUnits("Enemies", UnitKind.ENEMY, lineup, y);
         }
 
         text.Start();
