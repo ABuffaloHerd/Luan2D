@@ -35,7 +35,7 @@ namespace LuanSC.Scenes
             };
             b.Click += (s, e) =>
             {
-                GameRoot.sceneManger.PushScene(manager => new BattleSelectionScene(manager));
+                GameRoot.sceneManger.PushScene(manager => new GameMenuScene(manager));
             };
 
             Button b2 = new(20, 1)
