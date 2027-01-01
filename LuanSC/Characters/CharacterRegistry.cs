@@ -28,7 +28,7 @@ public static class CharacterRegistry
         Loadout = new() { Weapon = nameof(WeaponRegistry.Katana) },
         Stats = new CharacterStats()
         {
-            Aura = 40,
+            Aura = 80,
             BallKnowledge = 80,
             Cortisol = 20,
             Courage = 90,
@@ -51,6 +51,16 @@ public static class CharacterRegistry
         Speed = 90,
         Learned = [nameof(SpellRegistry.Railgun), nameof(SpellRegistry.Teleport)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.Crossbow) },
+        Stats = new CharacterStats()
+        {
+            Aura = 67,
+            BallKnowledge = 70,
+            Cortisol = 15,
+            Courage = 65,
+            Crashout = 21,
+            Rizz = 44,
+            Stupidity = 19
+        }
     };
 
     [Register]
@@ -94,7 +104,7 @@ public static class CharacterRegistry
         Loadout = new() { Weapon = nameof(WeaponRegistry.ManaLens) },
         Stats = new CharacterStats()
         {
-            Aura = 100,
+            Aura = 65,
             BallKnowledge = 46,
             Cortisol = 11,
             Courage = 80,
@@ -120,7 +130,7 @@ public static class CharacterRegistry
         Loadout = new() { Weapon = nameof(WeaponRegistry.Stick) },
         Stats = new CharacterStats()
         {
-            Aura = 43,
+            Aura = 82,
             BallKnowledge = 46,
             Cortisol = 65,
             Courage = 80,
@@ -143,6 +153,16 @@ public static class CharacterRegistry
         Speed = 90,
         Learned = [nameof(SpellRegistry.SummonFamiliar)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.ManaLens) },
+        Stats = new CharacterStats()
+        {
+            Aura = 32,
+            BallKnowledge = 12,
+            Cortisol = 11,
+            Courage = 28,
+            Crashout = 10,
+            Rizz = 59,
+            Stupidity = 55
+        }
     };
 
     [Register]
@@ -158,5 +178,40 @@ public static class CharacterRegistry
         Speed = 90,
         Learned = [nameof(SpellRegistry.Fireball), nameof(SpellRegistry.MagicCircle)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.WaterStaff) },
+        Stats = new CharacterStats()
+        {
+            Aura = 45,
+            BallKnowledge = 95,
+            Cortisol = 25,
+            Courage = 33,
+            Crashout = 12,
+            Rizz = 11,
+            Stupidity = 16
+        }
+    };
+
+    [Register]
+    public static Character Elaine() => new()
+    {
+        Name = "Elaine",
+        Class = UnitClass.MAGE,
+        Glyph = 'E',
+        Colour = Color.LightPink,
+        BaseHp = 150,
+        BaseMp = 250,
+        BaseSp = 100,
+        Speed = 90,
+        Learned = [nameof(SpellRegistry.Fireball), nameof(SpellRegistry.Teleport)],
+        Loadout = new() { Weapon = nameof(WeaponRegistry.AstralArray) },
+        Stats = new CharacterStats()
+        {
+            Aura = 93,
+            BallKnowledge = 82,
+            Cortisol = 34,
+            Courage = 101,
+            Crashout = 36,
+            Rizz = 88,
+            Stupidity = 7
+        }
     };
 }

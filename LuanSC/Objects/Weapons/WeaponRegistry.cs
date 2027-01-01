@@ -223,7 +223,34 @@ namespace LuanSC.Objects.Weapons
 
             m.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level lens helps focus magic energy and is perfect for beginners.";
             m.Manufacturer = "Institution of Magical Research";
+
+            m.UsableBy = UnitClass.MAGE;
             return m;
+        }
+
+        [Register]
+        public static Weapon AstralArray()
+        {
+            Pattern p = new();
+            p.Mark(0, -3);
+            p.Mark(0, -4);
+            p.Mark(0, -5);
+            p.Mark(0, -6);
+            p.Mark(0, -7);
+
+            Weapon a = new Weapon("Astral Array", 40, p)
+            {
+                Glyph = (char)0x15
+            };
+            a.Abilities.Add(new MagicAttack(a.Damage));
+            a.Abilities.Add(new MagicAttack(a.Damage));
+
+            a.Description = "Approved by the Institution of Magical Research's Weapon Division, this advanced lens array is more flexible than standard models and is suitable for experienced mages.";
+            a.Manufacturer = "Institution of Magical Research";
+
+            a.UsableBy = UnitClass.MAGE;
+
+            return a;
         }
 
         [Register]
@@ -245,6 +272,8 @@ namespace LuanSC.Objects.Weapons
             w.Description = "Approved by the Institution of Magical Research's Weapon Division, this entry level staff is perfect for the budding elemental mage.";
             w.Manufacturer = "Institution of Magical Research";
 
+            w.UsableBy = UnitClass.MAGE;
+
             w.Abilities.Add(water);
             return w;
         }
@@ -260,6 +289,7 @@ namespace LuanSC.Objects.Weapons
             };
             g.Abilities.Add(new BasicAttack(g.Damage));
             g.Description = "You've been hit by, you've been struck by, truck";
+            g.UsableBy = UnitClass.TANK;
             return g;
         }
 
@@ -277,6 +307,7 @@ namespace LuanSC.Objects.Weapons
             c.CritChanceModifier = 3f;
             c.Description = "";
             c.Manufacturer = "Unknown";
+            c.UsableBy = UnitClass.GUARD;
             return c;
         }
 
@@ -293,6 +324,7 @@ namespace LuanSC.Objects.Weapons
             y.Description = "Rage made manifest.";
             y.Manufacturer = "Unknown";
             y.CritChanceModifier = 2.5f;
+            y.UsableBy = UnitClass.GUARD;
             return y;
         }
     }

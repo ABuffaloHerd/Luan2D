@@ -24,6 +24,7 @@ public static class NewGame
             nameof(CharacterRegistry.Mariah),
             nameof(CharacterRegistry.Lianna),
             nameof(CharacterRegistry.Saki),
+            nameof(CharacterRegistry.Elaine),
         ];
 
         foreach (string id in recruits)
