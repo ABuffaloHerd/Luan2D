@@ -1,4 +1,5 @@
 ﻿using LuanSC.Data.Components.Effects;
+using LuanSC.Data.Definitions;
 using LuanSC.Data.Spells;
 
 namespace LuanSC.Objects.Items;
@@ -9,10 +10,11 @@ namespace LuanSC.Objects.Items;
 ///   Held  - an effect on whoever carries it, e.g. a charm. One effect per item, so they stack.
 ///   neither - just sits there, e.g. a lit flare with CanPickUp off.
 /// Build them in ItemRegistry. Units carry them in an InventoryComponent, the arena holds them as ItemGameObjects.
-/// Items stack by Name.
+/// Items stack by Id, or by Name if they have none. See SameAs.
 /// </summary>
-public class Item
+public class Item : IRegistered
 {
+    public string Id { get; set; }
     public string Name { get; init; }
     public string Description { get; init; }
     public string Manufacturer { get; init; } = "Found lying by the side of the road";
@@ -47,4 +49,11 @@ public class Item
         Description = description;
         Glyph = glyph;
     }
+
+    /// <summary>
+    /// Whether both are the same kind of item and go in one stack.
+    /// </summary>
+    public bool SameAs(Item other) => Id is not null && other.Id is not null
+        ? string.Equals(Id, other.Id, StringComparison.OrdinalIgnoreCase)
+        : Name == other.Name;
 }

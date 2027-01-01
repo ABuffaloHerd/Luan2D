@@ -5,6 +5,7 @@ using LuanSC.Data.Components.Attacks;
 using LuanSC.Data.Components.Effects;
 using LuanSC.Data.Definitions;
 using LuanSC.Data.Spells;
+using LuanSC.Objects.Equipment;
 using LuanSC.Objects.Items;
 using LuanSC.Objects.Weapons;
 using LuanSC.Scenes.Transitions;
@@ -19,7 +20,7 @@ using Direction = LuanSC.Data.Direction;
 namespace LuanSC.Scenes;
 
 /// <summary>
-/// Every registered item, weapon and spell, one tab each. Picking one types out everything about it in the info panel.
+/// Every registered item, weapon, piece of gear and spell, one tab each. Picking one types out everything about it in the info panel.
 /// The lists fill themselves from IdDictionary, so anything with [Register] shows up here.
 /// </summary>
 public class ItemIndexScene : Scene
@@ -59,6 +60,7 @@ public class ItemIndexScene : Scene
             [
                 new TabItem("Items", ListPanel(listWidth, listHeight, IdDictionary.ItemIds.Select(IdDictionary.Item).Select(ItemEntry))),
                 new TabItem("Weapons", ListPanel(listWidth, listHeight, IdDictionary.WeaponIds.Select(IdDictionary.Weapon).Select(w => new Entry(w.Name, w)))),
+                new TabItem("Gear", ListPanel(listWidth, listHeight, IdDictionary.GearIds.Select(IdDictionary.Gear).Select(g => new Entry(g.Name, g)))),
                 new TabItem("Spells", ListPanel(listWidth, listHeight, IdDictionary.SpellIds.Select(IdDictionary.Spell).Select(s => new Entry(s.Name, s)))),
             ],
             Controls.Width, Controls.Height);
@@ -88,7 +90,7 @@ public class ItemIndexScene : Scene
     }
 
     /// <summary>
-    /// One row of a list. Thing is the Item, Weapon or ISpell it stands for.
+    /// One row of a list. Thing is the Item, Weapon, Gear or ISpell it stands for.
     /// </summary>
     private sealed record Entry(string Text, object Thing)
     {
@@ -126,6 +128,7 @@ public class ItemIndexScene : Scene
         {
             case Item item: ShowItem(item); break;
             case Weapon weapon: ShowWeapon(weapon); break;
+            case Gear gear: ShowGear(gear); break;
             case ISpell spell: ShowSpell(spell, 1); break;
             default: text.Add("Pick something on the left.", Color.Gray, 1); break;
         }
@@ -184,6 +187,20 @@ public class ItemIndexScene : Scene
 
         y = text.Add("Usable range: ", Color.Gray, y) + 1; // a blank line before the grid
         Grid(weapon.Range.GetRotated(Direction.RIGHT), user: (0, 0), target: null, y);
+    }
+
+    private void ShowGear(Gear gear)
+    {
+        int y = text.Add(gear.Name, Color.Yellow, 1);
+        y = text.Add($"Manufacturer: {gear.Manufacturer}", Color.Gray, y) + 1;
+        y = Description(gear.Description, y);
+
+        y = Stat("Slot", gear.Slot.ToString(), y);
+        y = Stat("Class", Classes(gear.UsableBy), y) + 1;
+
+        y = text.Add("While worn:", Color.Gray, y);
+        foreach (Func<IEffect> make in gear.Effects)
+            y = EffectLines(make(), y);
     }
 
     /// <param name="title">False for an item's Use, the item already gave the name and description.</param>

@@ -3,6 +3,7 @@ using LuanSC.Data.Components.AI;
 using LuanSC.Data.Definitions;
 using LuanSC.Data.Spells;
 using LuanSC.Objects;
+using LuanSC.Objects.Equipment;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -59,7 +60,7 @@ namespace LuanSC.Data.Levels
         /// A field that needs a component the unit's Kind doesn't come with:
         ///   - adds it: Effects (EffectComponent), Items (InventoryComponent), Spells (SpellbookComponent), Resources (the resource's component),
         ///     a Weapon with a ClipSize (AMMO, and a SpellbookComponent with Reload)
-        ///   - skips it, no error: Hp, Def, Res, Speed, ActionLimits, Weapon, ElementModifiers. Change the Kind's class to give it those.
+        ///   - skips it, no error: Hp, Def, Res, Speed, ActionLimits, Weapon, Gear, ElementModifiers. Change the Kind's class to give it those.
         /// StartEffects only go on units that have an EffectComponent after that, so plain furniture and walls don't get them.
         /// </remarks>
         /// <param name="context">the fight they're built for. Start effects and held items get it in OnApply.</param>
@@ -157,10 +158,21 @@ namespace LuanSC.Data.Levels
 
             // nobody gets a gun they can't reload
             if (clipSize is not null && !spells.Any(spell => spell is Reload))
-                spells.Add(SpellRegistry.Reload());
+                spells.Add(IdDictionary.Spell(nameof(SpellRegistry.Reload)));
 
             if (spells.Count > 0)
                 obj.AddComponent(new SpellbookComponent(spells.ToArray()));
+
+            if (unit.Gear.Count > 0 && obj.GetComponent<EffectComponent>() is not null)
+            {
+                List<Gear> gear = unit.Gear.Select(IdDictionary.Gear).ToList();
+                foreach (Gear piece in gear)
+                    CheckClass(unit, piece.Name, piece.UsableBy);
+
+                GearComponent worn = new(gear);
+                obj.AddComponent(worn);
+                worn.Refresh(context);
+            }
 
             if (unit.Items.Count > 0)
             {

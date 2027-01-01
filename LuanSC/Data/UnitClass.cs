@@ -20,6 +20,9 @@ public enum UnitClass
     SUMMONER = 1 << 5,
     TANK = 1 << 6,
     VANGUARD = 1 << 7,
+
+    // every class, add new ones here too. For "everyone except": ALL & ~(CLERIC | MAGE)
+    ALL = GUARD | RANGER | MAGE | CLERIC | ENGINEER | SUMMONER | TANK | VANGUARD,
 }
 
 /// <summary>

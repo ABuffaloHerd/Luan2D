@@ -12,6 +12,7 @@ namespace LuanSC.Data.Spells;
 /// </summary>
 public class SummonSpell : ISpell
 {
+    public string Id { get; set; }
     public string Name { get; }
     public string Description { get; }
     public ActionType Type { get; }

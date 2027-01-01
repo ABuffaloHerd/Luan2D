@@ -3,6 +3,7 @@ using LuanSC.Data.Components.AI;
 using LuanSC.Data.Components.Effects;
 using LuanSC.Data.Spells;
 using LuanSC.Objects;
+using LuanSC.Objects.Equipment;
 using LuanSC.Objects.Items;
 using LuanSC.Objects.Summons;
 using LuanSC.Objects.Weapons;
@@ -44,6 +45,7 @@ public static class IdDictionary
     };
 
     private static readonly Dictionary<string, Func<Item>> items = Scan<Item>(typeof(ItemRegistry));
+    private static readonly Dictionary<string, Func<Gear>> gear = Scan<Gear>(typeof(GearRegistry));
 
     // resources a unit doesn't have by default, e.g. Metal on an engineer
     private static readonly Dictionary<ResourceType, Func<ResourceComponent>> resources = new()
@@ -61,11 +63,13 @@ public static class IdDictionary
     public static Func<GameObject, SummonedGameObject> Summon(string id) => Find(summons, id, "summon");
     public static IEffect Effect(EffectDefinition spec) => Find(effects, spec.Id, "effect")(spec);
     public static Item Item(string id) => Find(items, id, "item")();
+    public static Gear Gear(string id) => Find(gear, id, "gear")();
 
     // every registered ID, e.g. for the item index. Each call to Weapon(id) and the like makes a new one
     public static IEnumerable<string> WeaponIds => weapons.Keys;
     public static IEnumerable<string> SpellIds => spells.Keys;
     public static IEnumerable<string> ItemIds => items.Keys;
+    public static IEnumerable<string> GearIds => gear.Keys;
 
     /// <summary>
     /// A new resource of this type. Types without a factory get a plain pool, the spec fills in the rest.
@@ -94,15 +98,20 @@ public static class IdDictionary
     }
 
     /// <summary>
-    /// Every [Register] method on the registry that returns T. Each call uses the parameter defaults.
+    /// Every [Register] method on the registry that returns T. Each call uses the parameter defaults and stamps the ID on the result.
     /// </summary>
-    private static Dictionary<string, Func<T>> Scan<T>(Type registry)
+    private static Dictionary<string, Func<T>> Scan<T>(Type registry) where T : IRegistered
     {
         var table = new Dictionary<string, Func<T>>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, method) in Tagged(registry, typeof(T)))
         {
             object[] args = Defaults(method, method.GetParameters());
-            table.Add(id, () => (T)method.Invoke(null, args));
+            table.Add(id, () =>
+            {
+                T made = (T)method.Invoke(null, args);
+                made.Id = id;
+                return made;
+            });
         }
         return table;
     }

@@ -1,5 +1,6 @@
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.AI;
+using LuanSC.Data.Definitions;
 using LuanSC.Objects;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ public enum Targeting
 /// <summary>
 /// Anything castable from the spellbook. Spells and skills both, Type decides which tab.
 /// </summary>
-public interface ISpell
+public interface ISpell : IRegistered
 {
     string Name { get; }
     string Description { get; }

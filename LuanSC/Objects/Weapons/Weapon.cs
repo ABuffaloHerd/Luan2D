@@ -1,6 +1,7 @@
 ﻿using LuanSC.Data;
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.Attacks;
+using LuanSC.Data.Definitions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,8 +12,9 @@ namespace LuanSC.Objects.Weapons
     /// Glorified IAbility container
     /// Damage attribute is used at the weapon factory and is passed into attacks so the attacks decide how to use that number.
     /// </summary>
-    public class Weapon
+    public class Weapon : IRegistered
     {
+        public string Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public string Manufacturer { get; set; } = "Found lying by the side of the road";

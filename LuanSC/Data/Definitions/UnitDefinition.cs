@@ -86,6 +86,12 @@ public sealed record UnitDefinition
     public string Weapon { get; init; }
 
     /// <summary>
+    /// Gear IDs, e.g. ["KevlarVest", "LuckyRing"]. Slot limits are the Character's business, a level can hand out any number.
+    /// Skipped without an EffectComponent.
+    /// </summary>
+    public List<string> Gear { get; init; } = new();
+
+    /// <summary>
     /// Spell IDs for the spellbook. Empty means no spellbook. Not empty adds a SpellbookComponent.
     /// </summary>
     public List<string> Spells { get; init; } = new();

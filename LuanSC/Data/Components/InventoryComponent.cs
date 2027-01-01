@@ -6,7 +6,7 @@ using LuanSC.Objects.Items;
 namespace LuanSC.Data.Components;
 
 /// <summary>
-/// The items the owner carries, stacked by name. No component, no items and no picking any up.
+/// The items the owner carries, stacked by kind (Item.SameAs). No component, no items and no picking any up.
 /// Held effects are kept in step with the stacks: one effect per item, so two charms give two effects.
 /// </summary>
 public class InventoryComponent : IComponent, IOnTurnStartListener
@@ -99,5 +99,5 @@ public class InventoryComponent : IComponent, IOnTurnStartListener
         Owner = owner;
     }
 
-    private Stack Find(Item item) => stacks.FirstOrDefault(s => s.Item.Name == item.Name);
+    private Stack Find(Item item) => stacks.FirstOrDefault(s => s.Item.SameAs(item));
 }

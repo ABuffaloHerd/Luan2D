@@ -52,8 +52,9 @@ public class FormComponent : IComponent
 
         obj.AddComponent(form);
 
-        // a kit with items puts their held effects on now
+        // a kit with items or gear puts their effects on now
         obj.GetComponent<InventoryComponent>()?.RefreshHeld(context);
+        obj.GetComponent<GearComponent>()?.Refresh(context);
 
         obj.Name = name;
         if (unitType is not null) obj.UnitType = unitType.Value;
@@ -70,8 +71,9 @@ public class FormComponent : IComponent
         foreach (IComponent component in stashed)
             Owner.Components.Add(component); // still owned by them from before
 
-        // Enter cleared every effect, the ones from held items come back with the items
+        // Enter cleared every effect, the ones from held items and gear come back with them
         Owner.GetComponent<InventoryComponent>()?.RefreshHeld(context);
+        Owner.GetComponent<GearComponent>()?.Refresh(context);
 
         Owner.Name = originalName;
         Owner.UnitType = originalUnitType;

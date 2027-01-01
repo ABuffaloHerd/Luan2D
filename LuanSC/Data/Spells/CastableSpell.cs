@@ -21,6 +21,7 @@ namespace LuanSC.Data.Spells;
 /// </summary>
 public abstract class CastableSpell : ISpell
 {
+    public string Id { get; set; }
     public string Name { get; }
     public string Description { get; }
     public ActionType Type { get; }

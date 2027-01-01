@@ -14,6 +14,7 @@ public sealed class ItemUse(Item item) : ISpell
 {
     public Item Item { get; } = item;
 
+    public string Id { get; set; } = item.Id;
     public string Name => Item.Name;
     public string Description => Item.Description;
     public ActionType Type => ActionType.ITEM;
