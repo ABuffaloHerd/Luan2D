@@ -36,4 +36,10 @@ public static class UnitClassRules
     /// </summary>
     public static bool CanUse(this UnitClass unit, UnitClass usableBy)
         => unit == UnitClass.NONE || usableBy == UnitClass.NONE || (unit & usableBy) != 0;
+
+    /// <summary>
+    /// A UsableBy for the screen: "RANGER/ENGINEER", or "Any" without a restriction.
+    /// </summary>
+    public static string UsableByText(this UnitClass usableBy)
+        => usableBy == UnitClass.NONE ? "Any" : usableBy.ToString().Replace(", ", "/");
 }

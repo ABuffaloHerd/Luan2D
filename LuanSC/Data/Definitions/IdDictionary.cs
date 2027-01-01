@@ -1,3 +1,4 @@
+using LuanSC.Characters;
 using LuanSC.Data.Components;
 using LuanSC.Data.Components.AI;
 using LuanSC.Data.Components.Effects;
@@ -47,6 +48,8 @@ public static class IdDictionary
     private static readonly Dictionary<string, Func<Item>> items = Scan<Item>(typeof(ItemRegistry));
     private static readonly Dictionary<string, Func<Gear>> gear = Scan<Gear>(typeof(GearRegistry));
 
+    private static readonly Dictionary<string, Func<Character>> characters = Scan<Character>(typeof(CharacterRegistry));
+
     // resources a unit doesn't have by default, e.g. Metal on an engineer
     private static readonly Dictionary<ResourceType, Func<ResourceComponent>> resources = new()
     {
@@ -65,11 +68,17 @@ public static class IdDictionary
     public static Item Item(string id) => Find(items, id, "item")();
     public static Gear Gear(string id) => Find(gear, id, "gear")();
 
+    /// <summary>
+    /// A premade character as they are when recruited. For the one the player has, see Party.Find.
+    /// </summary>
+    public static Character Character(string id) => Find(characters, id, "character")();
+
     // every registered ID, e.g. for the item index. Each call to Weapon(id) and the like makes a new one
     public static IEnumerable<string> WeaponIds => weapons.Keys;
     public static IEnumerable<string> SpellIds => spells.Keys;
     public static IEnumerable<string> ItemIds => items.Keys;
     public static IEnumerable<string> GearIds => gear.Keys;
+    public static IEnumerable<string> CharacterIds => characters.Keys;
 
     /// <summary>
     /// A new resource of this type. Types without a factory get a plain pool, the spec fills in the rest.

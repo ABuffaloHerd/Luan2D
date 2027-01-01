@@ -109,7 +109,7 @@ public partial class Character
     }
 
     // skills and specials are always available
-    private static bool NeedsSlot(ISpell spell) => spell.Type == ActionType.SPELL;
+    public static bool NeedsSlot(ISpell spell) => spell.Type == ActionType.SPELL;
 
     private (List<string> Worn, int Slots) SlotsFor(GearSlot slot) => slot switch
     {

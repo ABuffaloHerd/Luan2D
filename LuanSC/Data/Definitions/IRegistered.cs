@@ -1,7 +1,7 @@
 namespace LuanSC.Data.Definitions;
 
 /// <summary>
-/// Something made by a [Register] factory: items, weapons, gear and spells. Save files and the stash refer to them by Id.
+/// Something made by a [Register] factory: items, weapons, gear, spells and characters. Save files and the stash refer to them by Id.
 /// </summary>
 public interface IRegistered
 {

@@ -13,8 +13,13 @@ namespace LuanSC.Characters;
 /// Defines a character and their class: who they are, their limits and what they've learned.
 /// What they take into a fight is their Loadout.
 /// </summary>
-public partial class Character // must be serializable for save/load and custom characters. Color needs a converter, see TODO.txt
+public partial class Character : IRegistered // must be serializable for save/load and custom characters. Color needs a converter, see TODO.txt
 {
+    /// <summary>
+    /// Tells characters apart, see Party. IdDictionary fills it in for premade ones, a custom one needs its own.
+    /// </summary>
+    public string Id { get; set; }
+
     public string Name { get; init; } // maybe not init. 
     public UnitClass Class { get; init; }
     public UnitType UnitType { get; init; } = UnitType.HUMAN;
@@ -42,6 +47,11 @@ public partial class Character // must be serializable for save/load and custom 
     /// </summary>
     public List<ResourceDefinition> Resources { get; init; } = new();
 
+    /// <summary>
+    /// Per-turn limits on top of the defaults, e.g. [ActionType.SPELL] = 2 for two spells a turn.
+    /// </summary>
+    public Dictionary<ActionType, int> ActionLimits { get; init; } = new();
+
     /// Item equipment - varies between character definitions
     public int ArmourSlots { get; init; } = 1;
     public int AccessorySlots { get; init; } = 2;
@@ -56,6 +66,8 @@ public partial class Character // must be serializable for save/load and custom 
     public List<string> Learned { get; init; } = new();
 
     public Loadout Loadout { get; init; } = new();
+
+    public CharacterStats Stats { get; init; } = new(); // Cosmetic flavour stats
 
     /// <summary>
     /// Returns a unit definition for the level constructor. It has no position, the level adds it:
@@ -79,6 +91,7 @@ public partial class Character // must be serializable for save/load and custom 
             Res = Res,
             Speed = Speed,
             Resources = [new(ResourceType.MP) { Max = MaxMp }, new(ResourceType.SP) { Max = MaxSp }, .. Resources],
+            ActionLimits = new(ActionLimits),
             Weapon = Loadout.Weapon ?? nameof(WeaponRegistry.Hands), // null would be the player default, a katana
             Gear = [.. Loadout.Armour, .. Loadout.Accessories],
             Spells = [.. Learned.Where(id => !NeedsSlot(IdDictionary.Spell(id))), .. Loadout.Spells],
