@@ -182,6 +182,8 @@ public class InventoryScene : Scene
             Highlighted = character.Id == selectedId,
             StartCollapsed = character.Id != selectedId, // everyone open is a lot to scroll through
             Click = () => Select(character),
+            RightClick = mouse => OpenWindow(new ContextMenu(mouse,
+                ("More info", () => OpenWindow(new CharacterInfoWindow(character))))),
             Tag = character,
             Children =
             [
@@ -286,7 +288,7 @@ public class InventoryScene : Scene
             Weapon w => (w.Name, w.Description, $"{w.Damage} dmg, class: {w.UsableBy.UsableByText()}"),
             Gear g => (g.Name, g.Description, $"{g.Slot}, class: {g.UsableBy.UsableByText()}"),
             ISpell s => (s.Name, s.Description, $"{s.Type}, cost: {(s.Costs.Count > 0 ? string.Join(", ", s.Costs.Select(c => $"{c.Amount} {c.Type}")) : "free")}"),
-            _ => (null, "Click character name and arrow for details. Click item to equip or remove from selected character.", null)
+            _ => (null, "Click character name and arrow for details. Right click it for more. Click item to equip or remove from selected character.", null)
         };
 
         info.Surface.Clear();
@@ -306,6 +308,30 @@ public class InventoryScene : Scene
                 info.Surface.Print(1, y++, line, colour);
             }
         }
+    }
+
+    // WINDOWS
+
+    // Closed fires from inside the window's own Hide, so they get disposed later in Update, same as in CombatScene
+    private readonly List<Window> closedWindows = new();
+
+    private void OpenWindow(Window window)
+    {
+        window.Closed += (s, e) =>
+        {
+            closedWindows.Add(window);
+            IsFocused = true; // or Esc stops working
+        };
+        window.Show(true);
+    }
+
+    public override void Update(TimeSpan delta)
+    {
+        base.Update(delta);
+
+        foreach (Window window in closedWindows)
+            DisposeTree(window);
+        closedWindows.Clear();
     }
 
     // Esc and the button wipe back to the game menu

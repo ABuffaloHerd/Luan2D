@@ -66,6 +66,16 @@ public static class CharacterRegistry
         Resources = [new(ResourceType.METAL)], // 100 of 200, +25 a turn
         Learned = [nameof(SpellRegistry.SentryGun), nameof(SpellRegistry.Dispenser), nameof(SpellRegistry.TitanAplu)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.Stick) },
+        Stats = new CharacterStats()
+        {
+            Aura = 39,
+            BallKnowledge = 92,
+            Cortisol = 100,
+            Courage = 55,
+            Crashout = 22,
+            Rizz = 21,
+            Stupidity = 201
+        }
     };
 
     [Register]
@@ -82,6 +92,16 @@ public static class CharacterRegistry
         ActionLimits = { [ActionType.SPELL] = 2 },
         Learned = [nameof(SpellRegistry.Heal)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.ManaLens) },
+        Stats = new CharacterStats()
+        {
+            Aura = 100,
+            BallKnowledge = 46,
+            Cortisol = 11,
+            Courage = 80,
+            Crashout = 10,
+            Rizz = 32,
+            Stupidity = 10
+        }
     };
 
     [Register]
@@ -98,6 +118,16 @@ public static class CharacterRegistry
         Speed = 80,
         Learned = [nameof(SpellRegistry.SummonFamiliar), nameof(SpellRegistry.MagicCircle), nameof(SpellRegistry.Fireball)],
         Loadout = new() { Weapon = nameof(WeaponRegistry.Stick) },
+        Stats = new CharacterStats()
+        {
+            Aura = 43,
+            BallKnowledge = 46,
+            Cortisol = 65,
+            Courage = 80,
+            Crashout = 82,
+            Rizz = 22,
+            Stupidity = 16
+        }
     };
 
     [Register]

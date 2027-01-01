@@ -40,6 +40,11 @@ public sealed class TreeNode(string key, string text, Color colour)
     public Action Click { get; init; }
 
     /// <summary>
+    /// What a right click on the row does, e.g. open a ContextMenu. Gets the mouse position in cells from the corner of the screen.
+    /// </summary>
+    public Action<Point> RightClick { get; init; }
+
+    /// <summary>
     /// Whatever the row stands for. The tree doesn't look at it, it's for the HoverChanged handler.
     /// </summary>
     public object Tag { get; init; }
@@ -188,6 +193,12 @@ public class TreeView : ControlBase
 
         if (isBranch && (onMarker || row.Node.Click is null)) Toggle(row);
         else row.Node.Click?.Invoke(); // may call SetNodes, so nothing after this
+    }
+
+    protected override void OnRightMouseClicked(ControlMouseState state)
+    {
+        base.OnRightMouseClicked(state);
+        RowAt(state.MousePosition)?.Node.RightClick?.Invoke(state.OriginalMouseState.WorldCellPosition);
     }
 
     public override void UpdateAndRedraw(TimeSpan time)

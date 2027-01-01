@@ -20,7 +20,8 @@ public static class ItemRegistry
         return new Item("Potion", $"Heals {amount} HP.", '!')
         {
             Colour = Color.Red,
-            Use = new Heal(amount, 0) { Targeting = Targeting.SELF, CastMessage = "{caster} drinks a potion." }
+            Use = new Heal(amount, 0) { Targeting = Targeting.SELF, CastMessage = "{caster} drinks a potion." },
+            Manufacturer = "Wixie Breweries Ltd"
         };
     }
 
